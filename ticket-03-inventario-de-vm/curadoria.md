@@ -12,7 +12,7 @@ com o que mudou em cada caso.
 | **Modelo** | Claude Opus 5 |
 | **Ciclo de spec** | OpenSpec 1.14.3, schema `spec-driven`, via `npx @fission-ai/openspec` |
 | **Laboratório** | dois containers Docker com systemd como PID 1 |
-| **Ferramenta** | Python 3.10, biblioteca padrão + PyYAML |
+| **Ferramenta** | Python 3, biblioteca padrão + PyYAML (3.10 na rodada de outubro, 3.12 na de dezembro) |
 
 A ordem foi a do desafio: brainstorm → PRD → TRD e ADRs → ciclo OpenSpec → implementação →
 validação. **Nenhuma linha de `roster_inventario.py` foi escrita antes de `tasks.md`
@@ -82,8 +82,9 @@ de primeira.
 **O que a spec dizia.** CA-01: *um host conforme sai sem nenhum desvio.*
 
 **O problema, percebido ainda no brainstorm.** Container compartilha kernel e namespace de
-swap do host. Esta estação tem kernel 5.15 e 4 GiB de swap ligados. Contra o baseline do
-parque, o host "conforme" sai com **dois desvios verdadeiros**.
+swap do host. Na primeira rodada a estação tinha kernel 5.15 e 4 GiB de swap ligados.
+Contra o baseline do parque, o host "conforme" sai com os desvios **da estação**, e eles
+são verdadeiros.
 
 **O que eu rejeitei.** Afrouxar `baseline.yaml` para o teste passar. Seria mentir sobre o
 padrão do parque para um critério de aceite ficar verde.
@@ -92,14 +93,16 @@ padrão do parque para um critério de aceite ficar verde.
 regras de nível de host, com o motivo dentro do arquivo, e **CA-01 demonstrado em duas
 partes**:
 
-| Parte | Baseline | Resultado medido |
+| Parte | Baseline | Resultado medido em 2026-12-18 |
 |---|---|---|
 | CA-01 | laboratório | **0 desvios, rc=0**: prova a lógica de julgamento |
-| CA-01b | parque | **exatamente 2 desvios**: `swap.habilitado` crítico e `kernel.versao_minima` médio | 
+| CA-01b | parque | **1 desvio**: `swap.habilitado` crítico. `kernel.versao_minima` conforme, porque a estação hoje roda 6.18 |
 
-A segunda parte é a que vale: ela prova que os dois desvios são **os previstos pelo
-ADR-004** e não um defeito escondido. A diferença entre os dois arquivos é auditável por
-`diff`.
+A segunda parte é a que vale: ela prova que o que aparece é **o previsto pelo ADR-004** (só
+kernel e/ou swap) e não um defeito escondido. A diferença entre os dois arquivos é
+auditável por `diff`. E a mudança entre as rodadas (dois desvios em outubro, um em
+dezembro, mesma imagem de container) é a demonstração mais direta do argumento do ADR: o
+veredito dessas regras é o do host.
 
 Isso virou o ADR-004, que **não estava na lista de decisões que o ticket manda registrar**.
 Entrou porque limita o que os critérios de aceite conseguem demonstrar, e deixar implícito
@@ -198,6 +201,47 @@ execução real contra host real, não mock.
 
 É o argumento do ADR-004 contra a alternativa C: mock testaria o meu entendimento do
 formato, não o formato.
+
+### 3.0 Rodada 2: a evidência commitada era de um laboratório fora do ar
+
+Esta é a pior das saídas ruins, porque passou por mim e foi a revisão que pegou.
+
+**O que estava no repositório.** O `evidencias/validacao.txt` de outubro tinha, em todas as
+seções, `erro: host alcançável, mas nada escutando na porta de SSH` com código 2, e os
+blocos que leem o JSON estouravam `JSONDecodeError` porque não havia JSON para ler. Ao
+mesmo tempo, o README afirmava "7 desvios" e "segunda execução idêntica".
+
+**O que aconteceu.** Eu rodei o `validar.sh` numa rodada em que os containers tinham sido
+derrubados, o `tee` sobrescreveu o arquivo bom com o arquivo ruim, e eu commitei sem reler.
+Os números do README eram de uma execução anterior, real, que não estava mais no
+repositório. A ferramenta se comportou corretamente nos dois casos: `rc=2`, mensagem
+explicando, sem stack trace. **O que falhou foi o processo**: evidência é arquivo
+commitado, não lembrança de uma execução que deu certo.
+
+**O que mudou, além de rodar de novo com o laboratório de pé:**
+
+| Mudança | Por quê |
+|---|---|
+| o `validar.sh` agora **guarda os dois formatos como arquivos** (`*.json` e `*.md`) ao lado do `validacao.txt` | o revisor pediu "a saída real nos dois formatos", e o texto antigo só tinha o Markdown inline, com o JSON descartado em `/dev/null` |
+| CA-05 guarda as **duas execuções** e imprime o `diff` entre elas | "mesmo veredito: True" é afirmação; o `diff` com uma linha (`coletado_em`) é prova |
+| o cabeçalho do `validacao.txt` registra **kernel e swap da estação**, versão da ferramenta e os containers de pé | o veredito de CA-01b depende da estação (ADR-004), e a evidência precisa dizer contra o que foi medida. E "containers de pé" no cabeçalho teria denunciado o problema de outubro na primeira linha |
+| os containers sobem com `--hostname` | o hostname reportado era o ID aleatório do container (`5d8cc1b03b44`), e a evidência ficava ilegível |
+
+**O que a nova rodada mediu diferente da anterior, e por quê.** Os números mudaram de "7
+desvios, 4 críticos, 2 altos, 1 médio" para **6 desvios, 4 críticos, 2 altos**. O médio que
+sumiu é `kernel.versao_minima`: a estação atualizou de 5.15 para 6.18 entre as rodadas, e o
+container compartilha o kernel dela. O mesmo vale para CA-01b, que passou de dois desvios
+para um. Não é regressão da ferramenta; é o ADR-004 acontecendo. README, ADR-004 e
+`baseline-laboratorio.yaml` foram corrigidos para não afirmar "dois desvios" como fato fixo.
+
+**Uma coisa que a evidência mostra e a spec não previu.** Em `portas_em_escuta`, o campo
+`processo` sai `null` em todas as portas. `ss -p` só mostra o processo dono para o próprio
+usuário ou para root, e a coleta entra como `auditor` de propósito. O PRD pede "processo
+dono" sem dizer que ele exige privilégio, e o coletor devolve `null` em vez de marcar a
+porta como não verificada, porque porta e bind, que são o que o julgamento usa, foram
+coletados. É o mesmo padrão do `sshd -T`, num grau mais fino: a regra foi julgada, um campo
+informativo ficou vazio. Fica registrado como lacuna do PRD; a decisão de promover isso a
+`nao_verificado` parcial é da próxima fatia.
 
 ### 3.1 E uma quarta: escrevi os cabeçalhos estruturais no idioma errado
 

@@ -101,7 +101,8 @@ porque dado que não pôde ser coletado não é falha de conformidade.
 
 **Dois baselines**, porque o laboratório não consegue provar duas das regras: `baseline.yaml`
 para o parque e `baseline-laboratorio.yaml` sem kernel e swap. O CA-01 é validado nas duas
-pontas: zero desvios contra o do laboratório, **exatamente 2** contra o do parque.
+pontas: zero desvios contra o do laboratório e, contra o do parque, desvio **só em kernel
+e/ou swap**, que são do host. Na evidência de dezembro é um: o swap da estação.
 
 ## Ticket 04 em três linhas
 

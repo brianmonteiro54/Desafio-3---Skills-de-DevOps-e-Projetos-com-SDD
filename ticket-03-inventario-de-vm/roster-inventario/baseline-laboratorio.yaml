@@ -7,7 +7,8 @@
 # swap do host, entao duas regras do baseline do parque sao veredito do HOST e nao do
 # container auditado:
 #
-#   kernel.versao_minima: "6.5"   -> o kernel aqui e o do host (5.15 em WSL2)
+#   kernel.versao_minima: "6.5"   -> o kernel aqui e o do host (5.15 em WSL2 na primeira
+#                                    validacao, 6.18 na segunda: o veredito seguiu o host)
 #   swap.habilitado: false        -> /proc/swaps mostra o swap do host (4 GiB ligados)
 #
 # As duas sao propriedades de nivel de host, nao de nivel de container. Nenhuma
@@ -19,8 +20,8 @@
 #
 #   1. contra este arquivo, o host conforme sai com ZERO desvios e codigo 0.
 #      Isso prova a logica de julgamento.
-#   2. contra baseline.yaml do parque, o MESMO host sai com EXATAMENTE dois desvios,
-#      kernel e swap: e nada mais. Isso prova que os dois sao os previstos e nao um
+#   2. contra baseline.yaml do parque, o MESMO host so pode sair com desvio em kernel
+#      e/ou swap, e em nada mais. Isso prova que o que aparece e o previsto e nao um
 #      defeito escondido.
 #
 # A diferenca entre os dois arquivos e auditavel por `diff`. Quando houver VM de verdade,

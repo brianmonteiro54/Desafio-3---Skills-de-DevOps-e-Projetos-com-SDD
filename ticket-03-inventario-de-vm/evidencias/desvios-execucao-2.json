@@ -1,0 +1,272 @@
+{
+  "host": {
+    "endereco": "127.0.0.1",
+    "hostname": "roster-desvios",
+    "coletado_em": "2026-12-18T19:44:39Z"
+  },
+  "baseline": {
+    "versao": 1,
+    "aplica_a": "vms-do-parque"
+  },
+  "inventario": {
+    "so": {
+      "distribuicao": "ubuntu",
+      "versao": "22.04"
+    },
+    "kernel": {
+      "versao": "6.18.40.1-microsoft-standard-WSL2"
+    },
+    "servicos": [
+      {
+        "nome": "dbus.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "dbus.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "node_exporter.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "rpcbind.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "rpcbind.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "ssh.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-initctl.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-journal-flush.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-journald-audit.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-journald-dev-log.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-journald.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-journald.socket",
+        "tipo": "socket",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-remount-fs.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-resolved.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-sysctl.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-sysusers.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-timedated.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-update-utmp.service",
+        "tipo": "service",
+        "estado": "active"
+      },
+      {
+        "nome": "systemd-user-sessions.service",
+        "tipo": "service",
+        "estado": "active"
+      }
+    ],
+    "swap": {
+      "habilitado": true,
+      "tamanho": "4G"
+    },
+    "portas_em_escuta": [
+      {
+        "porta": 22,
+        "bind": "0.0.0.0",
+        "escopo": "publico",
+        "processo": null
+      },
+      {
+        "porta": 22,
+        "bind": "::",
+        "escopo": "publico",
+        "processo": null
+      },
+      {
+        "porta": 53,
+        "bind": "127.0.0.53%lo",
+        "escopo": "loopback",
+        "processo": null
+      },
+      {
+        "porta": 111,
+        "bind": "0.0.0.0",
+        "escopo": "publico",
+        "processo": null
+      },
+      {
+        "porta": 111,
+        "bind": "::",
+        "escopo": "publico",
+        "processo": null
+      },
+      {
+        "porta": 9100,
+        "bind": "*",
+        "escopo": "publico",
+        "processo": null
+      }
+    ],
+    "chaves_ssh": [
+      {
+        "tipo": "ssh-ed25519",
+        "identificacao": "jdoe@laptop-pessoal"
+      },
+      {
+        "tipo": "ssh-ed25519",
+        "identificacao": "platform@metacortex-platform"
+      }
+    ],
+    "ssh": {
+      "login_de_root": null
+    },
+    "ntp": {
+      "sincronizado": true,
+      "mecanismo": null
+    }
+  },
+  "conformidade": [
+    {
+      "regra": "so.distribuicao",
+      "esperado": "ubuntu",
+      "encontrado": "ubuntu",
+      "veredito": "conforme"
+    },
+    {
+      "regra": "so.versao_minima",
+      "esperado": "22.04",
+      "encontrado": "22.04",
+      "veredito": "conforme"
+    },
+    {
+      "regra": "kernel.versao_minima",
+      "esperado": "6.5",
+      "encontrado": "6.18.40.1-microsoft-standard-WSL2",
+      "veredito": "conforme"
+    },
+    {
+      "regra": "servicos.ativos",
+      "esperado": [
+        "ssh",
+        "containerd",
+        "node_exporter",
+        "chrony"
+      ],
+      "encontrado": "ausentes: chrony, containerd",
+      "veredito": "desvio",
+      "severidade": "alto"
+    },
+    {
+      "regra": "servicos.proibidos",
+      "esperado": [
+        "telnet.socket",
+        "rpcbind.socket"
+      ],
+      "encontrado": "ativos: rpcbind.socket",
+      "veredito": "desvio",
+      "severidade": "alto"
+    },
+    {
+      "regra": "swap.habilitado",
+      "esperado": false,
+      "encontrado": "True (4G)",
+      "veredito": "desvio",
+      "severidade": "critico"
+    },
+    {
+      "regra": "portas_em_escuta.publicas_permitidas",
+      "esperado": [
+        22
+      ],
+      "encontrado": "publicas nao permitidas: [111, 9100]",
+      "veredito": "desvio",
+      "severidade": "critico"
+    },
+    {
+      "regra": "portas_em_escuta.somente_rede_interna",
+      "esperado": [
+        9100
+      ],
+      "encontrado": "9100 em *",
+      "veredito": "desvio",
+      "severidade": "critico"
+    },
+    {
+      "regra": "chaves_ssh.emitidas_por",
+      "esperado": "metacortex-platform",
+      "encontrado": "2 chave(s); fora do emissor: jdoe@laptop-pessoal",
+      "veredito": "desvio",
+      "severidade": "critico"
+    },
+    {
+      "regra": "ssh.login_de_root",
+      "esperado": false,
+      "encontrado": null,
+      "veredito": "nao_verificado",
+      "motivo": "exige privilegio que o usuario da coleta nao tem"
+    },
+    {
+      "regra": "ntp.sincronizado",
+      "esperado": true,
+      "encontrado": "True",
+      "veredito": "conforme"
+    }
+  ],
+  "resumo": {
+    "conforme": 4,
+    "desvio": 6,
+    "nao_verificado": 1,
+    "por_severidade": {
+      "alto": 2,
+      "critico": 4
+    }
+  }
+}

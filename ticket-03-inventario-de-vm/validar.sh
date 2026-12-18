@@ -26,29 +26,48 @@ auditar() {   # auditar <porta> <baseline> <formato>
 
 titulo() { printf '\n########## %s ##########\n' "$1"; }
 
+# auditar_e_guardar <porta> <baseline> <nome-do-arquivo>
+# Imprime o Markdown (vai para validacao.txt via tee) e GUARDA os dois formatos como
+# arquivos ao lado: o revisor precisa ver a saida real nos dois formatos, nao so o resumo.
+# Devolve o codigo de saida da execucao em JSON.
+auditar_e_guardar() {
+  local rc
+  auditar "$1" "$2" markdown | tee "$SAIDA/$3.md"
+  auditar "$1" "$2" json > "$SAIDA/$3.json"
+  rc=$?
+  printf '\n[guardado em evidencias/%s.md e evidencias/%s.json]\n' "$3" "$3"
+  return $rc
+}
+
 {
 printf '# Validacao de roster-inventario contra os critérios de pronto\n'
 printf '# %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# O kernel e o swap da ESTACAO entram no cabecalho porque o container compartilha os dois
+# com o host (ADR-004): o veredito de CA-01b depende deles, e a evidencia precisa dizer
+# contra o que foi medida.
+printf '# estacao: %s, kernel %s, swap %s\n' \
+  "$(. /etc/os-release && echo "$ID $VERSION_ID")" "$(uname -r)" \
+  "$(swapon --show=SIZE --noheadings 2>/dev/null | head -1 | xargs || echo desligado)"
+printf '# ferramenta: %s, %s\n' "$(python3 --version 2>&1)" "$(ssh -V 2>&1 | cut -d, -f1)"
+printf '# laboratorio: %s\n' "$(docker ps --filter name=roster- --format '{{.Names}} ({{.Status}})' | paste -sd',' | sed 's/,/, /g')"
 
 # ---------------------------------------------------------------- CA-01
 titulo "CA-01: host conforme sai sem nenhum desvio (baseline do laboratorio)"
-auditar $CONFORME_PORTA baseline-laboratorio.yaml markdown
-auditar $CONFORME_PORTA baseline-laboratorio.yaml json > /dev/null
-printf '\ncodigo de saida: %s   (esperado 0)\n' "$?"
+auditar_e_guardar $CONFORME_PORTA baseline-laboratorio.yaml conforme-baseline-laboratorio
+printf 'codigo de saida: %s   (esperado 0)\n' "$?"
 
 # ---------------------------------------------------------------- CA-01b
 titulo "CA-01b: o MESMO host contra o baseline do parque (ADR-004)"
-printf 'Esperado: exatamente DOIS desvios, kernel e swap, e nada mais.\n'
-printf 'Os dois sao de nivel de HOST e o container compartilha os dois.\n\n'
-auditar $CONFORME_PORTA baseline.yaml markdown
-auditar $CONFORME_PORTA baseline.yaml json > /dev/null
-printf '\ncodigo de saida: %s   (esperado 1, ha desvio, e e verdade)\n' "$?"
+printf 'Esperado: SO kernel e/ou swap podem aparecer como desvio, e nada mais.\n'
+printf 'As duas regras sao de nivel de HOST e o container compartilha as duas com a estacao;\n'
+printf 'qual das duas aparece depende do kernel e do swap da estacao (ver cabecalho).\n\n'
+auditar_e_guardar $CONFORME_PORTA baseline.yaml conforme-baseline-parque
+printf 'codigo de saida: %s   (esperado 1 se a estacao tem swap ligado ou kernel < 6.5)\n' "$?"
 
 # ---------------------------------------------------------------- CA-02
 titulo "CA-02: host com desvios, cada um com a severidade do baseline"
-auditar $DESVIOS_PORTA baseline.yaml markdown
-auditar $DESVIOS_PORTA baseline.yaml json > /dev/null
-printf '\ncodigo de saida: %s   (esperado 1)\n' "$?"
+auditar_e_guardar $DESVIOS_PORTA baseline.yaml desvios
+printf 'codigo de saida: %s   (esperado 1)\n' "$?"
 
 titulo "CA-02: a classificacao por severidade, do JSON"
 auditar $DESVIOS_PORTA baseline.yaml json 2>/dev/null > /tmp/rst-ca02.json
@@ -87,7 +106,7 @@ PY
 rm -f /tmp/rst-ca03.json
 
 # ---------------------------------------------------------------- CA-04
-titulo "CA-04: host inalcancavel: tres falhas, sem stack trace"
+titulo "CA-04: host inalcancavel: quatro falhas, sem stack trace"
 for caso in "porta sem SSH:19999:$CHAVES/auditor" \
             "chave recusada:$CONFORME_PORTA:$CHAVES/intruso" \
             "nome que nao resolve:22:$CHAVES/auditor"; do
@@ -108,12 +127,18 @@ printf 'codigo de saida: %s   (esperado 2)\n' "$?"
 
 # ---------------------------------------------------------------- CA-05
 titulo "CA-05: a segunda execucao devolve o mesmo resultado"
-auditar $DESVIOS_PORTA baseline.yaml json 2>/dev/null > /tmp/rst-1.json
+# As duas execucoes ficam guardadas como arquivos, e o `diff` entre elas e impresso aqui:
+# a unica linha que pode diferir e `coletado_em`.
+auditar $DESVIOS_PORTA baseline.yaml json 2>/dev/null > "$SAIDA/desvios-execucao-1.json"
 sleep 2
-auditar $DESVIOS_PORTA baseline.yaml json 2>/dev/null > /tmp/rst-2.json
-python3 - <<'PY'
-import json
-a=json.load(open("/tmp/rst-1.json")); b=json.load(open("/tmp/rst-2.json"))
+auditar $DESVIOS_PORTA baseline.yaml json 2>/dev/null > "$SAIDA/desvios-execucao-2.json"
+printf -- '--- diff entre as duas execucoes (so o instante pode mudar) ---\n'
+diff "$SAIDA/desvios-execucao-1.json" "$SAIDA/desvios-execucao-2.json" \
+  && printf '(os dois arquivos sao byte a byte identicos: as coletas cairam no mesmo segundo)\n'
+printf -- '--- comparacao estrutural ---\n'
+python3 - "$SAIDA/desvios-execucao-1.json" "$SAIDA/desvios-execucao-2.json" <<'PY'
+import json, sys
+a=json.load(open(sys.argv[1])); b=json.load(open(sys.argv[2]))
 ia, ib = a["host"].pop("coletado_em"), b["host"].pop("coletado_em")
 print(f"  instante da 1a coleta: {ia}")
 print(f"  instante da 2a coleta: {ib}")
@@ -127,7 +152,7 @@ if a != b:
     for k in a:
         if a[k] != b[k]: print(f"    DIVERGE em: {k}")
 PY
-rm -f /tmp/rst-1.json /tmp/rst-2.json
+printf '[guardado em evidencias/desvios-execucao-1.json e evidencias/desvios-execucao-2.json]\n'
 
 # ---------------------------------------------------------------- RE-03
 titulo "RE-03: a chave privada nao aparece em saida nenhuma"

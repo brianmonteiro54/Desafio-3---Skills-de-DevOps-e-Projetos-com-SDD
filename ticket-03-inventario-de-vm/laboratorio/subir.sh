@@ -43,9 +43,11 @@ docker rm -f roster-conforme roster-desvios >/dev/null 2>&1 || true
 for p in 2201 2202; do
   ssh-keygen -R "[127.0.0.1]:$p" >/dev/null 2>&1 || true
 done
-docker run -d --name roster-conforme --privileged --cgroupns=host \
+# `--hostname`: a ferramenta reporta o hostname que o proprio host declara. Sem isso o
+# container declara o ID aleatorio dele, e a evidencia fica ilegivel ("Inventario de 5d8cc1b03b44").
+docker run -d --name roster-conforme --hostname roster-conforme --privileged --cgroupns=host \
   -v /sys/fs/cgroup:/sys/fs/cgroup:rw -p 2201:22 roster-lab-conforme:1 >/dev/null
-docker run -d --name roster-desvios  --privileged --cgroupns=host \
+docker run -d --name roster-desvios  --hostname roster-desvios  --privileged --cgroupns=host \
   -v /sys/fs/cgroup:/sys/fs/cgroup:rw -p 2202:22 roster-lab-desvios:1  >/dev/null
 
 echo "=== 4. esperando o systemd ==="

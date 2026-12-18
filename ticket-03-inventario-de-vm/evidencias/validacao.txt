@@ -1,62 +1,113 @@
 # Validacao de roster-inventario contra os critérios de pronto
-# 2026-10-27T00:55:15Z
+# 2026-12-18T19:44:24Z
+# estacao: ubuntu 24.04, kernel 6.18.40.1-microsoft-standard-WSL2, swap 4G
+# ferramenta: Python 3.12.3, OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+# laboratorio: roster-desvios (Up 3 minutes), roster-conforme (Up 3 minutes)
 
 ########## CA-01: host conforme sai sem nenhum desvio (baseline do laboratorio) ##########
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2201 como auditor
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2201 como auditor
+# Inventário de roster-conforme (127.0.0.1)
+Coletado em 2026-12-18 19:44:26 UTC · baseline 1-laboratorio
 
-codigo de saida: 2   (esperado 0)
+## Desvios
+
+Nenhum.
+
+## Não verificado
+
+| Regra | Motivo |
+|---|---|
+| ssh.login_de_root | exige privilegio que o usuario da coleta nao tem |
+
+## Conforme
+
+chaves_ssh.emitidas_por · ntp.sincronizado · portas_em_escuta.publicas_permitidas · portas_em_escuta.somente_rede_interna · servicos.ativos · servicos.proibidos · so.distribuicao · so.versao_minima
+
+
+[guardado em evidencias/conforme-baseline-laboratorio.md e evidencias/conforme-baseline-laboratorio.json]
+codigo de saida: 0   (esperado 0)
 
 ########## CA-01b: o MESMO host contra o baseline do parque (ADR-004) ##########
-Esperado: exatamente DOIS desvios, kernel e swap, e nada mais.
-Os dois sao de nivel de HOST e o container compartilha os dois.
+Esperado: SO kernel e/ou swap podem aparecer como desvio, e nada mais.
+As duas regras sao de nivel de HOST e o container compartilha as duas com a estacao;
+qual das duas aparece depende do kernel e do swap da estacao (ver cabecalho).
 
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2201 como auditor
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2201 como auditor
+# Inventário de roster-conforme (127.0.0.1)
+Coletado em 2026-12-18 19:44:28 UTC · baseline 1
 
-codigo de saida: 2   (esperado 1, ha desvio, e e verdade)
+## Desvios
+
+| Severidade | Regra | Esperado | Encontrado |
+|---|---|---|---|
+| crítico | swap.habilitado | False | True (4G) |
+
+## Não verificado
+
+| Regra | Motivo |
+|---|---|
+| ssh.login_de_root | exige privilegio que o usuario da coleta nao tem |
+
+## Conforme
+
+chaves_ssh.emitidas_por · kernel.versao_minima · ntp.sincronizado · portas_em_escuta.publicas_permitidas · portas_em_escuta.somente_rede_interna · servicos.ativos · servicos.proibidos · so.distribuicao · so.versao_minima
+
+
+[guardado em evidencias/conforme-baseline-parque.md e evidencias/conforme-baseline-parque.json]
+codigo de saida: 1   (esperado 1 se a estacao tem swap ligado ou kernel < 6.5)
 
 ########## CA-02: host com desvios, cada um com a severidade do baseline ##########
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2202 como auditor
-erro: host alcançável, mas nada escutando na porta de SSH
-       host 127.0.0.1:2202 como auditor
+# Inventário de roster-desvios (127.0.0.1)
+Coletado em 2026-12-18 19:44:30 UTC · baseline 1
 
-codigo de saida: 2   (esperado 1)
+## Desvios
+
+| Severidade | Regra | Esperado | Encontrado |
+|---|---|---|---|
+| crítico | chaves_ssh.emitidas_por | metacortex-platform | 2 chave(s); fora do emissor: jdoe@laptop-pessoal |
+| crítico | portas_em_escuta.publicas_permitidas | [22] | publicas nao permitidas: [111, 9100] |
+| crítico | portas_em_escuta.somente_rede_interna | [9100] | 9100 em * |
+| crítico | swap.habilitado | False | True (4G) |
+| alto | servicos.ativos | ['ssh', 'containerd', 'node_exporter', 'chrony'] | ausentes: chrony, containerd |
+| alto | servicos.proibidos | ['telnet.socket', 'rpcbind.socket'] | ativos: rpcbind.socket |
+
+## Não verificado
+
+| Regra | Motivo |
+|---|---|
+| ssh.login_de_root | exige privilegio que o usuario da coleta nao tem |
+
+## Conforme
+
+kernel.versao_minima · ntp.sincronizado · so.distribuicao · so.versao_minima
+
+
+[guardado em evidencias/desvios.md e evidencias/desvios.json]
+codigo de saida: 1   (esperado 1)
 
 ########## CA-02: a classificacao por severidade, do JSON ##########
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
-    return loads(fp.read(),
-  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  alto     servicos.ativos
+  alto     servicos.proibidos
+  critico  swap.habilitado
+  critico  portas_em_escuta.publicas_permitidas
+  critico  portas_em_escuta.somente_rede_interna
+  critico  chaves_ssh.emitidas_por
+  resumo por severidade: {'alto': 2, 'critico': 4}
 
 ########## CA-03: regra nao verificavel aparece separada de conforme ##########
 O usuario da coleta e sem privilegio, e `sshd -T` exige root.
 
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
-    return loads(fp.read(),
-  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  regra     : ssh.login_de_root
+  esperado  : False
+  encontrado: None
+  veredito  : nao_verificado
+  motivo    : exige privilegio que o usuario da coleta nao tem
 
-########## CA-04: host inalcancavel: tres falhas, sem stack trace ##########
+  conforme       : 4
+  desvio         : 6
+  nao_verificado : 1
+  -> nao_verificado NAO esta somado em conforme
+  -> no inventario, ssh.login_de_root = None
+
+########## CA-04: host inalcancavel: quatro falhas, sem stack trace ##########
 
 --- porta sem SSH ---
 erro: host alcançável, mas nada escutando na porta de SSH
@@ -64,7 +115,7 @@ erro: host alcançável, mas nada escutando na porta de SSH
 codigo de saida: 2   (esperado 2)
 
 --- chave recusada ---
-erro: host alcançável, mas nada escutando na porta de SSH
+erro: autenticação recusada pelo host: a chave não foi aceita
        host 127.0.0.1:2201 como auditor
 codigo de saida: 2   (esperado 2)
 
@@ -79,17 +130,19 @@ erro: o arquivo de chave privada informado não existe
 codigo de saida: 2   (esperado 2)
 
 ########## CA-05: a segunda execucao devolve o mesmo resultado ##########
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/usr/lib/python3.10/json/__init__.py", line 293, in load
-    return loads(fp.read(),
-  File "/usr/lib/python3.10/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-  File "/usr/lib/python3.10/json/decoder.py", line 337, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-  File "/usr/lib/python3.10/json/decoder.py", line 355, in raw_decode
-    raise JSONDecodeError("Expecting value", s, err.value) from None
-json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+--- diff entre as duas execucoes (so o instante pode mudar) ---
+5c5
+<     "coletado_em": "2026-12-18T19:44:36Z"
+---
+>     "coletado_em": "2026-12-18T19:44:39Z"
+--- comparacao estrutural ---
+  instante da 1a coleta: 2026-12-18T19:44:36Z
+  instante da 2a coleta: 2026-12-18T19:44:39Z
+  os instantes diferem : True
+
+  mesmo veredito em todas as 11 regras: True
+  resto do documento identico             : True
+[guardado em evidencias/desvios-execucao-1.json e evidencias/desvios-execucao-2.json]
 
 ########## RE-03: a chave privada nao aparece em saida nenhuma ##########
   conteudo da chave na saida : ausente

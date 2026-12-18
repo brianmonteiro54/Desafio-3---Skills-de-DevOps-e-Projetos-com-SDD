@@ -72,29 +72,35 @@ Serve como complemento, e não substitui a execução real que o ticket pede com
 
 **O que se perde, e é o ponto deste ADR:**
 
-| Regra do baseline | Por que o container não satisfaz |
+| Regra do baseline | Por que o container não responde por ela |
 |---|---|
-| `kernel.versao_minima: "6.5"` | container **compartilha o kernel do host**. Aqui é `5.15.167.4-microsoft-standard-WSL2`. Nenhuma configuração do container muda isso |
+| `kernel.versao_minima: "6.5"` | container **compartilha o kernel do host**. O veredito é o da estação, qualquer que seja ela. Nenhuma configuração do container muda isso |
 | `swap.habilitado: false` | `/proc/swaps` mostra o swap do **host**. Esta estação tem 4 GiB ligados |
 
 As duas são de **nível de host**, não de nível de container. E as duas são de severidade
 alta no baseline: `swap.habilitado` é `critico`, `kernel.versao_minima` é `medio`.
 
+Isso ficou visível entre as duas rodadas de validação. Em outubro a estação rodava
+`5.15.167.4-microsoft-standard-WSL2` e o kernel saía como desvio; em dezembro ela roda
+`6.18.40.1-microsoft-standard-WSL2` e a mesma regra, contra a mesma imagem de container,
+sai **conforme**. O container não mudou. O host mudou, e o veredito foi atrás dele.
+
 ## O que isso faz com CA-01
 
 CA-01 diz: *um host conforme sai sem nenhum desvio.*
 
-Contra o baseline do parque, o host "conforme" do laboratório sai com **dois desvios** (kernel e swap) e os dois são verdadeiros: o kernel é 5.15 e há swap ligado. **A ferramenta
-está certa; o laboratório é que não é uma VM do parque.**
+Contra o baseline do parque, o host "conforme" do laboratório sai com os desvios **da
+estação**: kernel e swap em outubro, só swap em dezembro. E são verdadeiros: há swap ligado.
+**A ferramenta está certa; o laboratório é que não é uma VM do parque.**
 
 Então CA-01 é demonstrado em duas partes, e as duas estão na evidência:
 
 1. **contra `baseline-laboratorio.yaml`**, idêntico ao do parque exceto por não ter as duas
    regras de nível de host: o host conforme sai com **zero desvios e código 0**. Isso prova
    a lógica de julgamento.
-2. **contra `baseline.yaml` do parque**, o mesmo host sai com **exatamente dois desvios**,
-   kernel e swap, e nada mais. Isso prova que os dois desvios são os previstos por este ADR
-   e não um defeito escondido.
+2. **contra `baseline.yaml` do parque**, o mesmo host sai com desvio **só em kernel e/ou
+   swap**, e em nada mais. Isso prova que o que aparece é o previsto por este ADR e não um
+   defeito escondido. Na evidência de dezembro é um desvio, `swap.habilitado`.
 
 O baseline do laboratório tem o motivo escrito dentro dele. **Não é o baseline do parque
 afrouxado para o teste passar**: é o baseline do parque menos as regras que o meio de teste
