@@ -125,7 +125,7 @@ rodada 2, abaixo, é a prova: 66 `[ok]` e três defeitos visíveis na tela):
 - **a soma de N `EndpointSlice` por Service não é exercitada com N > 1.** Medido: 14 pares
   `(namespace, service)`, máximo 1 slice cada. O código soma; o teste não prova
 - **a classificação depende do texto do `kubectl`**, medido em v1.33.13 e, na rodada 2,
-  em v1.34.1, com os mesmos rótulos nos oito modos. Outra versão pode cair em
+  em v1.34.1, com os mesmos rótulos nos nove modos. Outra versão pode cair em
   `nao_classificada`: degrada para feio, não para errado, que é o motivo de esse rótulo
   existir
 - **a altura das capturas em PNG é estimada** a partir do HTML, porque o modo headless
@@ -228,7 +228,16 @@ versão, e é o que eu faria diferente.
 
 Ambiente da rodada 2: o cluster de laboratório foi recriado, k3d `metacortex` com k3s
 v1.35.5 (era v1.31.5), `kubectl` v1.34.1 (era v1.33.13), Python 3.12. A classificação de
-falha por texto do `kubectl` reconheceu os oito modos na versão nova sem mudança.
+falha por texto do `kubectl` reconheceu os nove modos na versão nova sem mudança.
+
+**O arquivo de medição tinha oito dos nove modos.** O TRD, o ADR-002 e os testes falam em
+nove, e a tabela do TRD lista os nove; o `evidencias/modos-de-falha.txt` de outubro não
+tinha a linha da CA errada, o único modo que fica fora dos três cenários do RF-04. Não
+havia script no repositório que o gerasse. Agora `laboratorio/medir-modos-de-falha.sh`
+mede os nove com o kubeconfig de cada cenário (o da CA errada passou a ser gerado pelo
+`preparar-cenarios-de-falha.sh`) e grava, para cada um, o código de saída, o tempo, a
+primeira linha do `stderr` e o rótulo que a aplicação dá. A CA errada saiu com a mesma
+mensagem que o TRD registrou em outubro, e com o rótulo `tls_desconhecido`.
 
 ## Se eu fizesse de novo
 

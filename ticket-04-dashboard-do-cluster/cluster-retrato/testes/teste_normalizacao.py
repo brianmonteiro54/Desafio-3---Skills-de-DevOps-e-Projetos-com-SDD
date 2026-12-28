@@ -386,7 +386,8 @@ class TesteContagem(unittest.TestCase):
 
 # ---------------------------------------------------------- CA-05 / CA-06
 class TesteClassificacao(unittest.TestCase):
-    """Os nove modos de falha medidos contra kubectl v1.33.13."""
+    """Os nove modos de falha, medidos contra kubectl v1.33.13 e de novo contra v1.34.1
+    (evidencias/modos-de-falha.txt)."""
 
     def test_porta_fechada(self):
         f = classificar("The connection to the server 127.0.0.1:59999 was refused"

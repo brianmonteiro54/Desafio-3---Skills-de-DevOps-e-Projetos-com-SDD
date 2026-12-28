@@ -169,6 +169,38 @@ try:
 except Exception as e:                                    # noqa: BLE001
     print(f"   cert de cliente expirado: PULADO ({type(e).__name__}: {e})")
 
+# Modo 9, CA errada: medido, mas fora dos três cenários do RF-04. O kubeconfig confia numa
+# CA que NÃO assinou o certificado do apiserver, então a conexão cai no TLS, antes de
+# qualquer autenticação. Na aplicação tem rótulo próprio, `tls_desconhecido`.
+try:
+    from cryptography import x509
+    from cryptography.x509.oid import NameOID
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    chave_ca = ec.generate_private_key(ec.SECP256R1())
+    nome_ca = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME,
+                                            "ca-que-nao-assinou-o-apiserver")])
+    agora_ca = datetime.now(timezone.utc)
+    ca_errada = (x509.CertificateBuilder()
+                 .subject_name(nome_ca).issuer_name(nome_ca)
+                 .public_key(chave_ca.public_key())
+                 .serial_number(x509.random_serial_number())
+                 .not_valid_before(agora_ca - timedelta(days=1))
+                 .not_valid_after(agora_ca + timedelta(days=30))
+                 .add_extension(x509.BasicConstraints(ca=True, path_length=None),
+                                critical=True)
+                 .sign(chave_ca, hashes.SHA256()))
+    errada = {k: v for k, v in srv.items()
+              if k not in ("certificate-authority", "certificate-authority-data",
+                           "insecure-skip-tls-verify")}
+    errada["certificate-authority-data"] = base64.b64encode(
+        ca_errada.public_bytes(serialization.Encoding.PEM)).decode()
+    monta("kubeconfig-ca-errada.yaml", usuario, errada)
+    print("   CA errada: ok")
+except Exception as e:                                    # noqa: BLE001
+    print(f"   CA errada: PULADO ({type(e).__name__}: {e})")
+
 # CA-06d: exec plugin que falha dizendo que o token venceu.
 # É a forma que "credencial expirada" tem em EKS/GKE, e a ÚNICA que diz o motivo.
 with open("plugin-falha.sh", "w") as f:
@@ -204,3 +236,4 @@ echo "   CA-06  kubeconfig-cert-expirado.yaml"
 echo "   CA-06  kubeconfig-exec-falha.yaml     diz 'ExpiredToken'"
 echo "   CA-06  kubeconfig-exec-ausente.yaml"
 echo "   CA-07  kubeconfig-restrito.yaml       eventos negados"
+echo "   modo 9 kubeconfig-ca-errada.yaml      CA que não assinou o apiserver (fora do RF-04)"

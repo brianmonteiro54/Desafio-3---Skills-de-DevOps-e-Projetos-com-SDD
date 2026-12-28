@@ -47,6 +47,7 @@ python3 cluster-retrato/cluster_retrato.py --help
 ./laboratorio/preparar-cenarios-de-falha.sh # os kubeconfigs quebrados de propósito
 ./validar.sh                                # vereditos + o texto de cada tela
 ./laboratorio/capturar-telas.sh             # as mesmas telas em PNG (Edge/Chrome headless)
+./laboratorio/medir-modos-de-falha.sh       # os nove modos de falha, com o rótulo de cada um
 ```
 
 Última execução (2026-12-28, k3d `metacortex`, k3s v1.35.5, `kubectl` v1.34.1):
@@ -178,7 +179,8 @@ ticket-04-dashboard-do-cluster/
 ├── laboratorio/
 │   ├── subir-workload.sh            # T01 sadio + T02 quebrado, com trava de contexto
 │   ├── preparar-cenarios-de-falha.sh
-│   └── capturar-telas.sh            # PNG da tela servida, um por cenário
+│   ├── capturar-telas.sh            # PNG da tela servida, um por cenário
+│   └── medir-modos-de-falha.sh      # gera evidencias/modos-de-falha.txt
 ├── evidencias/
 │   ├── validacao.txt                # 89 verificações, cada seção com a tela que leu
 │   ├── telas/                       # o texto das 16 telas
@@ -186,7 +188,7 @@ ticket-04-dashboard-do-cluster/
 │   ├── job-de-migracao-antes-e-depois.txt
 │   ├── subir-workload-do-zero.txt
 │   ├── subir-workload-reexecucao.txt
-│   └── modos-de-falha.txt           # os nove modos medidos
+│   └── modos-de-falha.txt           # os nove modos medidos, com exit, tempo e rótulo
 ├── validar.sh
 ├── curadoria.md
 └── README.md

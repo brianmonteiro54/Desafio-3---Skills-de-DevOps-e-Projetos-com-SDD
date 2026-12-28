@@ -1,13 +1,15 @@
-Medição dos modos de falha: kubectl v1.33.13
-data: 2026-10-23T09:58:53-03:00
+Medição dos modos de falha: kubectl v1.34.1, servidor v1.35.5+k3s1
+data: 2026-12-28T17:01:18-03:00
+comando: kubectl --request-timeout=5s <leitura>, com o kubeconfig de cada cenário
 
-MODO                   EXIT   PRIMEIRA LINHA ÚTIL DO STDERR
-----                   ----   -----------------------------
-fora                   1      The connection to the server 127.0.0.1:59999 was refused - did you specify the right host or port?
-blackhole              1      Unable to connect to the server: context deadline exceeded
-token-invalido         1      error: You must be logged in to the server (Unauthorized)
-token-expirado         1      error: You must be logged in to the server (Unauthorized)
-cert-expirado          1      error: You must be logged in to the server (Unauthorized)
-exec-falha             1      could not get token: ExpiredTokenException: the security token included in the request is expired
-exec-ausente           1      Unable to connect to the server: getting credentials: exec: executable aws-iam-authenticator-que-nao-existe no
-permissao-negada       1      Error from server (Forbidden): events is forbidden: User "system:serviceaccount:default:retrato-restrito" cann
+MODO                              EXIT   TEMPO  RÓTULO NA APLICAÇÃO    PRIMEIRA LINHA ÚTIL DO STDERR
+----                              ----   -----  -------------------    -----------------------------
+porta fechada                     1       0.4s  cluster_inacessivel    The connection to the server 127.0.0.1:59999 was refused - did you specify the right host or port?
+IP não roteável                   1      25.4s  cluster_inacessivel    Unable to connect to the server: context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+CA errada                         1       0.5s  tls_desconhecido       Unable to connect to the server: tls: failed to verify certificate: x509: certificate signed by unknown authority
+token inválido                    1       0.4s  credencial_rejeitada   error: You must be logged in to the server (Unauthorized)
+token expirado                    1       0.4s  credencial_rejeitada   error: You must be logged in to the server (Unauthorized)
+certificado de cliente expirado   1       0.4s  credencial_rejeitada   error: You must be logged in to the server (Unauthorized)
+exec plugin ausente               1       0.5s  plugin_ausente         Unable to connect to the server: getting credentials: exec: executable aws-iam-authenticator-que-nao-existe not found
+exec plugin falhou                1       0.4s  credencial_expirada    could not get token: ExpiredTokenException: the security token included in the request is expired
+permissão negada num tipo         1       0.4s  permissao_negada       Error from server (Forbidden): events is forbidden: User "system:serviceaccount:default:retrato-restrito" cannot list resource "events" in API group "" in the namespace "nyx-prod"
