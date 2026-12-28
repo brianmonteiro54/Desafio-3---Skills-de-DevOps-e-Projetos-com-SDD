@@ -10,7 +10,7 @@ que o Trivy já cobre.
 |---|---|
 | **A skill completa: corpo, script e arquivos de apoio** | `../../../.kiro/skills/padrao-de-manifests-metacortex/`: `SKILL.md`, `scripts/conferir_manifesto.py`, `references/padrao-completo.md`, `references/cobertura-do-trivy.md` |
 | **A origem da skill: de qual fluxo nasceu, como foi produzida e com qual ferramenta** | `curadoria.md` seção 0, e os dois fluxos em `fluxos/` |
-| **Saída real: os manifests gerados** | `manifests/fake-shop/` e `manifests/kube-news/`, com `DECISOES.md` em cada um, mais `manifests/rbac-leitura-restrita/` |
+| **Saída real: os manifests gerados** | `manifests/fake-shop/` e `manifests/kube-news/`, com `DECISOES.md` em cada um, mais `manifests/rbac-leitura-restrita/`. O Job de migração do fake-shop foi corrigido na rodada 2 (faltava o volume `metrics`): `manifests/fake-shop/DECISOES.md` item 3.1 e `curadoria.md` seção 10. Os dois projetos rodando no cluster com estes manifests: `../ticket-04-dashboard-do-cluster/evidencias/capturas/02-nyx-dev.png` e `03-orion-prod.png` |
 | **Saída real: a conferência do manifesto barrado** | `evidencias/relatorios/01-manifesto-barrado.txt` (saída do script) + [`conferencia-do-manifesto-barrado.md`](conferencia-do-manifesto-barrado.md) (o passo 3, leitura do repositório do kube-news) |
 | **Curadoria: a linha entre script e instrução, regra por regra** | `curadoria.md` seção 1 |
 | **Curadoria, o que o Trivy já cobria** | `curadoria.md` seções 2 e 3, e `references/cobertura-do-trivy.md` |

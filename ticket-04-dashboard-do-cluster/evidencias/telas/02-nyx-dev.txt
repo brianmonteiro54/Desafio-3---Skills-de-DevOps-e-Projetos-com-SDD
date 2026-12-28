@@ -1,0 +1,58 @@
+# tela: ?ns=nyx-dev (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: o da estação, contexto corrente
+# gravada por validar.sh em 2026-12-28T16:23:40-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:23:37 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+nyx-dev | nyx-api-5784fd678-76896 | 1/1 | Running |  | 0 |
+nyx-dev | nyx-postgres-5757b6869-pjd7w | 1/1 | Running |  | 0 |
+Deployments
+namespace | deployment | prontas/desejadas |
+nyx-dev | nyx-api | 1/1 |
+nyx-dev | nyx-postgres | 1/1 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+nyx-dev | nyx-api | ClusterIP | 1/1 |  |
+nyx-dev | nyx-postgres | ClusterIP | 1/1 |  |
+contagem de endpoints via endpointslices
+Eventos: nyx-dev
+tipo | motivo | objeto | mensagem | vezes | quando |
+Normal | Started | Pod/nyx-api-5784fd678-76896 | Container started | 1 | 2026-12-28T19:04:40Z |
+Normal | Pulled | Pod/nyx-api-5784fd678-76896 | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:39Z |
+Normal | Created | Pod/nyx-api-5784fd678-76896 | Container created | 1 | 2026-12-28T19:04:39Z |
+Normal | SuccessfulCreate | ReplicaSet/nyx-api-5784fd678 | Created pod: nyx-api-5784fd678-76896 | 1 | 2026-12-28T19:04:38Z |
+Normal | ScalingReplicaSet | Deployment/nyx-api | Scaled up replica set nyx-api-5784fd678 from 0 to 1 | 1 | 2026-12-28T19:04:38Z |
+Normal | Scheduled | Pod/nyx-api-5784fd678-76896 | Successfully assigned nyx-dev/nyx-api-5784fd678-76896 to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:38.785735Z |
+Normal | Pulled | Pod/nyx-postgres-5757b6869-pjd7w | Container image "postgres:16-alpine" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:10Z |
+Normal | Created | Pod/nyx-postgres-5757b6869-pjd7w | Container created | 1 | 2026-12-28T19:04:10Z |
+Normal | Started | Pod/nyx-postgres-5757b6869-pjd7w | Container started | 1 | 2026-12-28T19:04:10Z |
+Normal | SuccessfulCreate | ReplicaSet/nyx-postgres-5757b6869 | Created pod: nyx-postgres-5757b6869-pjd7w | 1 | 2026-12-28T19:04:08Z |
+Normal | ScalingReplicaSet | Deployment/nyx-postgres | Scaled up replica set nyx-postgres-5757b6869 from 0 to 1 | 1 | 2026-12-28T19:04:08Z |
+Normal | Scheduled | Pod/nyx-postgres-5757b6869-pjd7w | Successfully assigned nyx-dev/nyx-postgres-5757b6869-pjd7w to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:08.949677Z |
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

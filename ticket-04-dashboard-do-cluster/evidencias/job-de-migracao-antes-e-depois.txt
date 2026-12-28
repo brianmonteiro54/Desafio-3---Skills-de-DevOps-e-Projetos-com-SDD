@@ -1,0 +1,88 @@
+# Job/orion-web-migracao do fake-shop: a falha que a revisão apontou, e a correção
+# gravado em 2026-12-28T16:28:39-03:00, contexto k3d-metacortex, imagem fabricioveronez/fake-shop:v26
+
+================ 1. por que o Job falhava ================
+'flask db upgrade' importa index.py (FLASK_APP), e a importação executa
+GunicornPrometheusMetrics(app), que exige PROMETHEUS_MULTIPROC_DIR existente e gravável.
+A imagem traz /tmp/metrics, mas o emptyDir montado em /tmp ESCONDE esse diretório.
+
+--- a imagem: a variável e o diretório que ela traz ---
+PROMETHEUS_MULTIPROC_DIR=/tmp/metrics
+drwxr-xr-x 2 root root 4096 Dec  2  2024 /tmp/metrics
+
+--- ANTES: o Job montava só /tmp (mesmo usuário 10001 e raiz somente leitura do manifesto) ---
+$ docker run --rm --read-only --user 10001:10001 -e FLASK_APP=index.py -e DB_HOST=banco-que-nao-existe -e PROMETHEUS_MULTIPROC_DIR=/tmp/metrics --tmpfs /tmp fabricioveronez/fake-shop:v26 python -m flask db upgrade
+    raise ValueError('one of env PROMETHEUS_MULTIPROC_DIR or env prometheus_multiproc_dir ' +
+ValueError: one of env PROMETHEUS_MULTIPROC_DIR or env prometheus_multiproc_dir must be set and be a directory
+rc=1
+
+--- DEPOIS: os mesmos dois volumes do Deployment (/tmp e /tmp/metrics) ---
+$ docker run --rm --read-only --user 10001:10001 -e FLASK_APP=index.py -e DB_HOST=banco-que-nao-existe -e PROMETHEUS_MULTIPROC_DIR=/tmp/metrics --tmpfs /tmp --tmpfs /tmp/metrics fabricioveronez/fake-shop:v26 python -m flask db upgrade
+sqlalchemy.exc.OperationalError: (psycopg.OperationalError) [Errno -3] Temporary failure in name resolution
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+rc=1
+(o erro agora é o esperado: passou da importação e foi procurar o banco, que neste teste não existe)
+
+================ 2. o manifesto corrigido (diff contra o commit anterior) ================
+diff --git a/ticket-01-padrao-de-manifests/manifests/fake-shop/orion-prod.yaml b/ticket-01-padrao-de-manifests/manifests/fake-shop/orion-prod.yaml
+index 92fa45c..6029974 100644
+--- a/ticket-01-padrao-de-manifests/manifests/fake-shop/orion-prod.yaml
++++ b/ticket-01-padrao-de-manifests/manifests/fake-shop/orion-prod.yaml
+@@ -107,6 +107,10 @@ spec:
+             - name: DB_PASSWORD
+               valueFrom:
+                 secretKeyRef: {name: orion-db, key: password}
++            # `flask db upgrade` IMPORTA index.py (FLASK_APP), e a importação executa
++            # GunicornPrometheusMetrics(app), que exige este diretório existente e
++            # gravável. Tudo que a importação do módulo exige, o Job exige também.
++            - {name: PROMETHEUS_MULTIPROC_DIR, value: /tmp/metrics}
+           resources:
+             requests: {cpu: 50m,  memory: 128Mi}
+             limits:   {cpu: 500m, memory: 256Mi}
+@@ -118,11 +122,18 @@ spec:
+             readOnlyRootFilesystem: true
+             capabilities:
+               drop: ["ALL"]
++          # Os MESMOS dois volumes do Deployment. A primeira versão montava só /tmp, e o
++          # emptyDir escondia o /tmp/metrics que a imagem traz: o Job morria em
++          # `ValueError: PROMETHEUS_MULTIPROC_DIR ... must be set and be a directory`
++          # antes de tocar o banco. Histórico em DECISOES.md, item 3.
+           volumeMounts:
+-            - {name: tmp, mountPath: /tmp}
++            - {name: tmp,     mountPath: /tmp}
++            - {name: metrics, mountPath: /tmp/metrics}
+       volumes:
+         - name: tmp
+           emptyDir: {}
++        - name: metrics
++          emptyDir: {}
+ ---
+ apiVersion: apps/v1
+ kind: Deployment
+
+================ 3. no cluster, com o manifesto corrigido ================
+--- o Job, como o apiserver o tem ---
+image: fabricioveronez/fake-shop:v26
+volumeMounts: [{"mountPath":"/tmp","name":"tmp"},{"mountPath":"/tmp/metrics","name":"metrics"}]
+status: succeeded=1 failed=
+--- log do Job ---
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+(este é o Job da REEXECUÇÃO do subir-workload.sh: o banco já estava migrado, então o alembic
+ não teve upgrade a fazer. A primeira execução, com o banco vazio, fez 1 upgrade:
+ evidencias/subir-workload-do-zero.txt, "migracao concluida: 1 upgrade(s) do alembic")
+--- as tabelas que a migração criou ---
+              List of relations
+ Schema |      Name       | Type  |   Owner   
+--------+-----------------+-------+-----------
+ public | alembic_version | table | ecommerce
+ public | order_items     | table | ecommerce
+ public | orders          | table | ecommerce
+ public | products        | table | ecommerce
+(4 rows)
+
+--- a readiness do fake-shop (GET /) e a liveness (GET /contact), pelo proxy do apiserver ---
+GET /         200, 19649 bytes, 9 produto(s) na página
+GET /contact  200, 9302 bytes, 0 produto(s) na página
+--- o Deployment que depende disso ---
+orion-web: 2/2 prontas

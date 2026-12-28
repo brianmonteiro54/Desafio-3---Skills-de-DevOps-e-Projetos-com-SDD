@@ -107,6 +107,10 @@ spec:
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef: {name: orion-db, key: password}
+            # `flask db upgrade` IMPORTA index.py (FLASK_APP), e a importação executa
+            # GunicornPrometheusMetrics(app), que exige este diretório existente e
+            # gravável. Tudo que a importação do módulo exige, o Job exige também.
+            - {name: PROMETHEUS_MULTIPROC_DIR, value: /tmp/metrics}
           resources:
             requests: {cpu: 50m,  memory: 128Mi}
             limits:   {cpu: 500m, memory: 256Mi}
@@ -118,10 +122,17 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+          # Os MESMOS dois volumes do Deployment. A primeira versão montava só /tmp, e o
+          # emptyDir escondia o /tmp/metrics que a imagem traz: o Job morria em
+          # `ValueError: PROMETHEUS_MULTIPROC_DIR ... must be set and be a directory`
+          # antes de tocar o banco. Histórico em DECISOES.md, item 3.1.
           volumeMounts:
-            - {name: tmp, mountPath: /tmp}
+            - {name: tmp,     mountPath: /tmp}
+            - {name: metrics, mountPath: /tmp/metrics}
       volumes:
         - name: tmp
+          emptyDir: {}
+        - name: metrics
           emptyDir: {}
 ---
 apiVersion: apps/v1

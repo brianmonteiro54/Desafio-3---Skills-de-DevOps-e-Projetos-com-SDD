@@ -15,8 +15,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from cluster_retrato import (  # noqa: E402
-    PREFIXOS_PERMITIDOS, VerboProibido, _kubectl, _permitido, _tabela_pods,
-    auditar_fonte, classificar, contar_por_namespace, limpar_ruido,
+    PREFIXOS_PERMITIDOS, VerboProibido, _kubectl, _permitido, _tabela_eventos,
+    _tabela_pods, auditar_fonte, classificar, contar_por_namespace, limpar_ruido,
     normalizar_deployment, normalizar_endpoints, normalizar_pod,
     normalizar_servico, usuario_negado,
 )
@@ -187,6 +187,53 @@ class TestePod(unittest.TestCase):
         self.assertNotIn("<span class=ruim>Error</span>", html)
         self.assertIn("voltou a rodar", html)
 
+    def test_container_recem_morto_sem_waiting_mostra_a_causa(self):
+        """Recorte real do nyx-prod, 28/12, restartCount 36: `state.terminated` com
+        OOMKilled, sem `waiting`. Antes a tela mostrava so ContainersNotReady."""
+        pod = {"metadata": {"namespace": "nyx-prod", "name": "nyx-api-78587b9b89-6pg2x"},
+               "spec": {"containers": [{"name": "api"}]},
+               "status": {"phase": "Running",
+                          "conditions": [
+                              {"type": "Ready", "status": "False",
+                               "reason": "ContainersNotReady",
+                               "message": "containers with unready status: [api]"}],
+                          "containerStatuses": [
+                              {"name": "api", "ready": False, "restartCount": 36,
+                               "state": {"terminated": {"reason": "OOMKilled",
+                                                        "exitCode": 137}},
+                               "lastState": {"terminated": {"reason": "OOMKilled",
+                                                            "exitCode": 137}}}]}}
+        n = normalizar_pod(pod)
+        self.assertEqual(n["estado"], "Terminated")
+        self.assertEqual(n["causa"], "OOMKilled")
+        self.assertIn("<span class=ruim>OOMKilled</span>", _tabela_pods([n]))
+
+    def test_janela_running_do_crashloop_mostra_o_oomkilled_como_historico(self):
+        """Recorte real do nyx-prod, 28/12: entre um OOMKilled e o proximo o container
+        esta `running` por segundos, a condicao do pod diz so "containers with unready
+        status" e o OOMKilled esta em lastState. A tela precisa mostrar os dois."""
+        pod = {"metadata": {"namespace": "nyx-prod", "name": "nyx-api-78587b9b89-6pg2x"},
+               "spec": {"containers": [{"name": "api",
+                                        "readinessProbe": {"httpGet": {"path": "/ready"}}}]},
+               "status": {"phase": "Running",
+                          "conditions": [
+                              {"type": "Ready", "status": "False",
+                               "reason": "ContainersNotReady",
+                               "message": "containers with unready status: [api]"}],
+                          "containerStatuses": [
+                              {"name": "api", "ready": False, "restartCount": 6,
+                               "state": {"running": {"startedAt": "2026-12-28T15:40:10Z"}},
+                               "lastState": {"terminated": {"reason": "OOMKilled",
+                                                            "exitCode": 137}}}]}}
+        n = normalizar_pod(pod)
+        self.assertEqual(n["estado"], "ContainersNotReady")
+        self.assertEqual(n["historico"], "OOMKilled")
+        self.assertTrue(n["quebrado"])
+        html = _tabela_pods([n])
+        self.assertIn("containers with unready status", html)
+        self.assertIn("OOMKilled (histórico)", html)
+        self.assertNotIn("<span class=ruim>OOMKilled</span>", html)
+
     def test_imagepullbackoff(self):
         pod = {"metadata": {"namespace": "orion-stg", "name": "orion-web-x"},
                "spec": {"containers": [{"name": "web"}]},
@@ -222,6 +269,24 @@ class TestePod(unittest.TestCase):
                     "state": {"terminated": {"reason": "Completed",
                                              "exitCode": 0}}}]}}
         self.assertFalse(normalizar_pod(pod)["quebrado"])
+        self.assertEqual(normalizar_pod(pod)["prontidao"], "concluido")
+
+    def test_pod_concluido_nao_fica_vermelho_na_tela(self):
+        """Recorte real: o pod do Job de migracao do fake-shop em orion-prod.
+
+        ready=false em todos os containers e phase Succeeded. A primeira tela do
+        orion-prod pintava 0/1 em vermelho ao lado de "Succeeded".
+        """
+        pod = {"metadata": {"namespace": "orion-prod",
+                            "name": "orion-web-migracao-gvbpt"},
+               "spec": {"containers": [{"name": "migracao"}]},
+               "status": {"phase": "Succeeded", "containerStatuses": [
+                   {"name": "migracao", "ready": False, "restartCount": 0,
+                    "state": {"terminated": {"reason": "Completed",
+                                             "exitCode": 0}}}]}}
+        html = _tabela_pods([normalizar_pod(pod)])
+        self.assertIn("concluído", html)
+        self.assertNotIn("<span class=ruim>0/1</span>", html)
 
 
 # ---------------------------------------------------------------- RF-03
@@ -272,6 +337,36 @@ class TesteDeployment(unittest.TestCase):
         dep = {"metadata": {"namespace": "a", "name": "b"},
                "spec": {"replicas": 0}, "status": {}}
         self.assertFalse(normalizar_deployment(dep)["quebrado"])
+
+
+class TesteBuscaNosEventos(unittest.TestCase):
+    """A busca por nome vale para a tabela de eventos tambem.
+
+    Achado da validacao de 28/12 num cluster recem-criado: `?ns=nyx-prod&q=api` filtrava
+    pods, deployments e services e deixava passar o scheduling do postgres nos eventos.
+    """
+    ESTADO = {"falhas": {}, "ns_selecionado": "nyx-prod", "eventos": [
+        {"tipo": "Warning", "motivo": "BackOff", "objeto": "Pod/nyx-api-78587b9b89-6pg2x",
+         "mensagem": "Back-off restarting failed container api", "vezes": 21,
+         "quando": "2026-12-28T15:40:00Z"},
+        {"tipo": "Normal", "motivo": "Scheduled", "objeto": "Pod/nyx-postgres-7ffbcfbbcb-5cbdw",
+         "mensagem": "Successfully assigned", "vezes": 1,
+         "quando": "2026-12-28T15:33:17Z"}]}
+
+    def test_sem_busca_mostra_todos(self):
+        html = _tabela_eventos(self.ESTADO)
+        self.assertIn("nyx-api-78587b9b89-6pg2x", html)
+        self.assertIn("nyx-postgres-7ffbcfbbcb-5cbdw", html)
+
+    def test_busca_filtra_pelo_objeto_do_evento(self):
+        html = _tabela_eventos(self.ESTADO, q="api")
+        self.assertIn("nyx-api-78587b9b89-6pg2x", html)
+        self.assertNotIn("nyx-postgres", html)
+
+    def test_busca_sem_resultado_diz_o_que_procurou(self):
+        html = _tabela_eventos(self.ESTADO, q="redis")
+        self.assertIn("nenhum evento recente", html)
+        self.assertIn("redis", html)
 
 
 class TesteContagem(unittest.TestCase):

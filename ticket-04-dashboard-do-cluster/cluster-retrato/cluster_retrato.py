@@ -322,6 +322,19 @@ def normalizar_pod(pod: dict) -> dict:
         if espera.get("reason"):
             estado = espera["reason"]
             break
+    # 1b. nem esperando nem rodando: o container ACABOU de morrer e o kubelet ainda não
+    # o colocou em back-off. Medido no nyx-prod (28/12): em CrashLoop, boa parte do
+    # tempo `state` é `terminated: OOMKilled`, e `waiting` só aparece no intervalo de
+    # back-off. Sem este passo a tela caía na condição genérica ContainersNotReady e
+    # perdia a causa. Pod que terminou com sucesso (Succeeded) fica de fora: a fase já
+    # diz tudo e "Completed" não é falha.
+    if not estado and status.get("phase") != "Succeeded":
+        for c in cs:
+            morte_agora = (c.get("state") or {}).get("terminated") or {}
+            if morte_agora.get("reason"):
+                estado = "Terminated"
+                causa = morte_agora["reason"]
+                break
     # 2. por que morreu na última vez: OOMKilled, Error, ...
     #
     # ATENÇÃO: isto só é a CAUSA do chamado se o container NÃO está rodando agora.
@@ -357,13 +370,18 @@ def normalizar_pod(pod: dict) -> dict:
     total = len(spec.get("containers") or [])
     tem_probe = _tem_probe(spec)
     todos_prontos = total > 0 and prontos == total
+    fase = status.get("phase", "?")
 
-    if todos_prontos:
+    # Pod de Job que terminou com sucesso tem ready=false em todos os containers, e
+    # isso não é "não pronto": é "acabou". Visto na primeira tela do orion-prod real:
+    # o pod da migração do fake-shop saía como 0/1 em vermelho ao lado de "Succeeded".
+    if fase == "Succeeded":
+        prontidao = "concluido"
+    elif todos_prontos:
         prontidao = "pronto" if tem_probe else "pronto_sem_probe"
     else:
         prontidao = "nao_pronto"
 
-    fase = status.get("phase", "?")
     quebrado = not todos_prontos and fase not in {"Succeeded"}
 
     return {
@@ -682,6 +700,8 @@ def _tabela_pods(pods: list[dict]) -> str:
             sem_probe = True
             pronto = (f"<span class=morno>{p['prontos']}/{p['total']} "
                       f"pronto (sem probe)</span>")
+        elif p["prontidao"] == "concluido":
+            pronto = "<span class=mu>concluído</span>"
         elif p["prontidao"] == "pronto":
             pronto = f"<span class=bom>{p['prontos']}/{p['total']}</span>"
         else:
@@ -690,13 +710,20 @@ def _tabela_pods(pods: list[dict]) -> str:
                       if p["quebrado"] else E(p["estado"]))
         # Causa do chamado em vermelho; terminação antiga de container que voltou a
         # rodar em cinza, marcada como histórico. São coisas diferentes.
+        #
+        # As duas podem coexistir, e o caso é real: no CrashLoop do nyx-prod, entre um
+        # OOMKilled e o próximo, o container está `running` por alguns segundos e a
+        # condição do pod diz só "containers with unready status". Nessa janela a
+        # primeira versão escondia o OOMKilled, que é a informação que importa.
+        historico = (f"<span class=mu>{E(p['historico'])} (histórico)</span>"
+                     if p.get("historico") else "")
+        tem_historico = tem_historico or bool(historico)
         if p["causa"]:
             causa = f"<span class=ruim>{E(p['causa'])}</span>"
-        elif p.get("historico"):
-            causa = (f"<span class=mu>{E(p['historico'])} (histórico)</span>")
-            tem_historico = True
+            if historico:
+                causa += f" <span class=mu>·</span> {historico}"
         else:
-            causa = ""
+            causa = historico
         rein = (f"<span class=morno>{p['reinicios']}</span>"
                 if p["reinicios"] else "0")
         linhas.append(
@@ -753,7 +780,13 @@ def _tabela_servicos(svcs: list[dict], fonte: str) -> str:
             + "</div>")
 
 
-def _tabela_eventos(estado: dict) -> str:
+def _tabela_eventos(estado: dict, q: str = "") -> str:
+    """A busca por nome vale aqui também, sobre o objeto do evento.
+
+    A primeira versão só filtrava pods, deployments e services. A validação de outubro
+    passou porque nenhum evento recente citava o postgres; num cluster recém-criado,
+    buscar "api" trazia o scheduling do postgres na mesma tela.
+    """
     if "eventos" in estado["falhas"]:
         falha = estado["falhas"]["eventos"]
         extra = ""
@@ -769,10 +802,16 @@ def _tabela_eventos(estado: dict) -> str:
         return ("<p class=vazio>selecione um namespace para ver os eventos: "
                 "<code>get events -A</code> é a consulta mais cara e quase sempre "
                 "inútil</p>")
-    if not estado["eventos"]:
-        return "<p class=vazio>nenhum evento recente neste namespace</p>"
+    eventos = estado["eventos"]
+    if q:
+        alvo = q.lower()
+        eventos = [e for e in eventos if alvo in e["objeto"].lower()]
+    if not eventos:
+        return ("<p class=vazio>nenhum evento recente neste namespace"
+                + (f" para objeto com <code>{E(q)}</code> no nome" if q else "")
+                + "</p>")
     linhas = []
-    for e in estado["eventos"]:
+    for e in eventos:
         classe = "ruim" if e["tipo"] == "Warning" else ""
         linhas.append(
             f"<tr><td class={classe}>{E(e['tipo'])}</td><td>{E(e['motivo'])}</td>"
@@ -825,7 +864,7 @@ def renderizar(estado: dict, ctx: str, servidor: str, q: str = "",
         "<h2>Services</h2>",
         _tabela_servicos(_filtrar(estado["servicos"], ns, q),
                          estado["fonte_endpoints"]),
-        f"<h2>Eventos{': ' + E(ns) if ns else ''}</h2>", _tabela_eventos(estado),
+        f"<h2>Eventos{': ' + E(ns) if ns else ''}</h2>", _tabela_eventos(estado, q),
         "<footer><div class=mu>somente leitura: comandos permitidos "
         f"<code>kubectl "
         f"{E(' | '.join(sorted(' '.join(p) for p in PREFIXOS_PERMITIDOS)))}</code>. "

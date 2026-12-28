@@ -460,3 +460,29 @@ A skill tem duas datas embutidas e vale dizer qual quebra antes.
 O `padrao-completo.md` abre dizendo que é transcrição operacional, não o texto normativo:
 em divergência de redação o documento da casa prevalece; em divergência de
 **obrigatoriedade**, pare e pergunte, porque é a obrigatoriedade que decide se barra.
+
+## 10. Rodada 2: o Job que a revisão pegou, e por que a skill deixou passar
+
+A revisão de dezembro apontou que o `Job/orion-web-migracao` do fake-shop **falhava ao
+rodar**. Reproduzido com a mesma imagem, o mesmo usuário e a raiz somente leitura do
+manifesto: o Job montava só `/tmp`, o `emptyDir` escondia o `/tmp/metrics` que a imagem
+traz, e a importação de `index.py` morria em
+`ValueError: ... PROMETHEUS_MULTIPROC_DIR ... must be set and be a directory` antes de tocar
+o banco. Conserto e histórico em `manifests/fake-shop/DECISOES.md`, item 3.1; a reprodução
+antes e depois está em `../ticket-04-dashboard-do-cluster/evidencias/job-de-migracao-antes-e-depois.txt`.
+
+**O que isso diz sobre a skill.** Nenhuma regra mecânica falhou: o Job tinha os cinco
+requisitos da 3.2, e o relatório do script, regravado depois do conserto com o mesmo Trivy
+0.52.2, saiu **idêntico** ao de outubro. O erro está inteiro na parte que a skill deixa como
+instrução, "em que caminhos a aplicação escreve". A instrução foi seguida para o Deployment
+e esquecida no Job, porque eu tratei a exigência como sendo do gunicorn, e ela é da
+importação do módulo, que o `flask db upgrade` também faz.
+
+É a confirmação mais direta da linha que este documento traça na seção 1: o script pega o
+que se lê no YAML, e o que exige ler o projeto continua exigindo, **em cada container**.
+
+**O que eu mudaria na skill, e não mudei nesta rodada:** uma linha no passo 1 do modo
+escrita dizendo que o levantamento de caminhos de escrita vale por container e não por
+imagem, com o fake-shop como exemplo. Não entrou porque a revisão pediu o conserto do
+manifesto, e a skill já aprovada não é o lugar para uma mudança que ninguém pediu sem
+antes confirmar. Fica registrada aqui.

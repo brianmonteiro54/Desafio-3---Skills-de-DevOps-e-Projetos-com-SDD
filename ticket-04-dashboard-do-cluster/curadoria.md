@@ -2,8 +2,9 @@
 
 ## O que foi entregue
 
-`cluster-retrato`: 1007 linhas de Python sem dependência, 41 testes de unidade, 66
-verificações de ponta a ponta, 5 ADRs, PRD, TRD e um ciclo OpenSpec arquivado. Lê seis
+`cluster-retrato`: 1074 linhas de Python sem dependência, 49 testes de unidade, 89
+verificações de ponta a ponta (eram 41 e 66 antes da rodada 2), 5 ADRs, PRD, TRD e um
+ciclo OpenSpec arquivado. Lê seis
 tipos de recurso do cluster corrente e degrada de forma legível nos três cenários de falha
 de ambiente.
 
@@ -96,16 +97,21 @@ conteúdo de arquivo.
 
 ## O que a validação não prova
 
-Registrado porque 66 verificações verdes dão uma sensação de cobertura que não corresponde:
+Registrado porque verificações verdes dão uma sensação de cobertura que não corresponde (a
+rodada 2, abaixo, é a prova: 66 `[ok]` e três defeitos visíveis na tela):
 
 - **o caminho de `Endpoints` só roda por injeção no teste.** Este cluster tem
   `discovery.k8s.io/v1`, então a alternativa nunca é exercitada de verdade. Valida a
   normalização, não a detecção
 - **a soma de N `EndpointSlice` por Service não é exercitada com N > 1.** Medido: 14 pares
   `(namespace, service)`, máximo 1 slice cada. O código soma; o teste não prova
-- **a classificação depende do texto do `kubectl` v1.33.13.** Outra versão cai em
+- **a classificação depende do texto do `kubectl`**, medido em v1.33.13 e, na rodada 2,
+  em v1.34.1, com os mesmos rótulos nos oito modos. Outra versão pode cair em
   `nao_classificada`: degrada para feio, não para errado, que é o motivo de esse rótulo
   existir
+- **a altura das capturas em PNG é estimada** a partir do HTML, porque o modo headless
+  fotografa a janela e não a página. Sobra branco no rodapé; se faltasse, a tabela sairia
+  cortada, e o texto completo de cada tela está em `evidencias/telas/`
 - **nada foi medido em cluster grande.** `get pods -A` carrega um JSON único na memória, e
   os seis `LIST` são sequenciais
 - **a varredura do CA-08 prova que não há verbo de escrita no fonte.** Não prova que a
@@ -122,6 +128,78 @@ Registrado porque 66 verificações verdes dão uma sensação de cobertura que 
 | o ciclo OpenSpec | rápido, porque `openspec templates` resolveu a dúvida de formato que o Ticket 03 errou: os cabeçalhos do `proposal.md` são **em inglês** |
 | a implementação | a camada de normalização é curta; a classificação de falha e o HTML são a maior parte |
 | a validação | 66 verificações. 7 falharam na primeira rodada, todas por defeito do **extrator de texto do `validar.sh`**, que quebrava linha em cada célula de tabela |
+
+## Rodada 2: o que a revisão de dezembro pegou
+
+A revisão apontou dois problemas. Os dois eram verdadeiros, e consertá-los no cluster real
+achou mais cinco.
+
+### O que a revisão apontou
+
+**1. O Job de migração do fake-shop falhava, e o script não o recriava.** Eram dois
+defeitos que se escondiam um atrás do outro. O manifesto do Ticket 01 montava só `/tmp` no
+Job, e o `emptyDir` escondia o `/tmp/metrics` que a imagem traz: a importação de `index.py`
+morre com `ValueError: ... PROMETHEUS_MULTIPROC_DIR ... must be set and be a directory`. E o
+`subir-workload.sh` apagava o Job e não criava outro. Enquanto o script não recriava, ninguém
+via o Job falhar; consertar só o script teria exposto o manifesto. Sem migração não há
+tabela `products`, `GET /` responde 500, e `GET /` é a readiness. Reprodução antes e depois em
+`evidencias/job-de-migracao-antes-e-depois.txt`; o conserto do manifesto está no
+`DECISOES.md` do fake-shop, item 3.1.
+
+**2. A evidência era só `[ok]`, sobre os namespaces do Ticket 02.** Nenhuma tela, e nada de
+`nyx-dev` nem de `orion-prod`. Hoje o `validacao.txt` traz, abaixo de cada bloco de
+verificações, a tela que elas leram; os dois projetos do Ticket 01 entram como
+pré-requisito verificado; e as 16 telas existem também em PNG, fotografadas da aplicação
+servindo por HTTP.
+
+### O que o conserto achou, e nenhum `[ok]` tinha pegado
+
+**3. Reexecutar o `subir-workload.sh` esvaziava os dois bancos.** O script aplicava o
+manifesto cru e trocava a imagem depois, com `set image`. Na segunda execução o apply
+devolvia a imagem de `registry.metacortex.io`; os Postgres têm `strategy: Recreate` e dados
+em `emptyDir`, então eram derrubados e voltavam vazios. Medido na reexecução: as duas
+réplicas do `orion-web` com `Readiness probe failed: HTTP probe failed with statuscode: 500`.
+Agora o script renderiza o manifesto antes do apply e segue a ordem de um deploy (banco,
+migração, aplicação). Prova em `evidencias/subir-workload-reexecucao.txt`: `kubectl diff`
+dos objetos renderizados sai vazio, e são os mesmos pods antes e depois.
+
+**4. A tela pintava de vermelho o pod da migração que deu certo.** Pod de Job concluído
+tem `ready: false` em todos os containers, e a coluna "prontos" mostrava `0/1` em vermelho
+ao lado de `Succeeded`. Apareceu na primeira tela do `orion-prod` sadio. Agora sai
+`concluído`, em cinza.
+
+**5. A busca por nome não filtrava os eventos.** `?ns=nyx-prod&q=api` filtrava pods,
+deployments e services e trazia o agendamento do Postgres na tabela de eventos. A
+verificação de outubro passou porque, naquele cluster, nenhum evento recente citava o
+Postgres; num cluster recém-criado, falhou. Agora a busca vale para o objeto do evento.
+
+**6. Em CrashLoop, a tela perdia o `OOMKilled` metade do tempo.** O container alterna entre
+`waiting: CrashLoopBackOff` (o intervalo de back-off) e `terminated: OOMKilled` (acabou de
+morrer). No segundo estado não há `waiting`, e a tela caía na condição genérica
+`ContainersNotReady`. Medido: seis coletas seguidas em 30 s, com `restartCount` 36, todas
+sem a causa. Agora `terminated` sem `waiting` vira estado `Terminated` com a razão como
+causa, e causa e histórico podem aparecer juntos. O CA-04 aceita os dois estados, porque a
+tela mostra o que o cluster tinha naquele instante.
+
+**7. A trava de contexto não existia.** Os dois scripts de laboratório criam namespaces,
+Secrets e RBAC de cluster no contexto **corrente**, e recriar o cluster de laboratório nesta
+rodada trocou o contexto corrente da estação. Agora eles recusam rodar fora de cluster
+local. O `preparar-cenarios-de-falha.sh` também passou a usar o usuário do contexto do
+laboratório, e não o primeiro da lista do kubeconfig.
+
+Os itens 4 a 6 viraram seis testes de unidade novos (43 para 49), com recortes do JSON real.
+
+### O que isso diz sobre a validação de outubro
+
+Eu tinha escrito, nesta mesma curadoria, que 66 verificações verdes davam uma sensação de
+cobertura que não correspondia. A rodada 2 é a medida disso: três defeitos de tela que
+qualquer pessoa veria olhando a tela, e que nenhum grep olhava. O `[ok]` é o resumo de uma
+evidência, não a evidência. A tela deveria ter estado no `validacao.txt` desde a primeira
+versão, e é o que eu faria diferente.
+
+Ambiente da rodada 2: o cluster de laboratório foi recriado, k3d `metacortex` com k3s
+v1.35.5 (era v1.31.5), `kubectl` v1.34.1 (era v1.33.13), Python 3.12. A classificação de
+falha por texto do `kubectl` reconheceu os oito modos na versão nova sem mudança.
 
 ## Se eu fizesse de novo
 

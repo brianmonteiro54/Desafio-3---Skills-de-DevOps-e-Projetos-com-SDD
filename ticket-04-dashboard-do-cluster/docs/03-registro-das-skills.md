@@ -229,8 +229,9 @@ causa/histórico) e **66 verificações de ponta a ponta**, todas passando.
 
 A skill do Ticket 01 julga **arquivo**. A do Ticket 02 lê **estado do cluster**. O
 `subir-workload.sh` deste ticket aplica manifests que satisfazem a regra 3.7 (tag fixa,
-registry interno) e em seguida roda `kubectl set image` para uma imagem pública, porque
-`registry.metacortex.io` não existe.
+registry interno) trocando a imagem por uma pública no apply, porque
+`registry.metacortex.io` não existe (até a rodada 2 com `kubectl set image` depois do
+apply; desde então renderizando o manifesto antes dele).
 
 Resultado: **a regra está satisfeita no artefato e insatisfeita no cluster.** A skill do T01
 aprovaria o arquivo; a do T02 veria uma imagem que não é a declarada. E de fato viu: duas
@@ -240,6 +241,31 @@ público em vez de `registry.metacortex.io`" como achado lateral.
 Não é defeito de nenhuma das duas. É que "conformidade" significa coisas diferentes para
 quem lê arquivo e para quem lê cluster, e **nenhuma das duas descriptions diz isso**. É o
 tipo de lacuna que só aparece usando as duas no mesmo trabalho.
+
+## Rodada 2 (dezembro): a correção do manifesto
+
+A revisão de dezembro pediu para montar no Job do fake-shop o mesmo volume `metrics` do
+Deployment: uma correção de manifesto, território da skill do Ticket 01. O pedido chegou
+como "faça as correções", com o texto da revisão colado, misturando o Job, o script de
+laboratório e a evidência do dashboard.
+
+**A skill de manifests não disparou sozinha.** O manifesto foi corrigido primeiro, sem ela,
+e a skill foi carregada **depois**, explicitamente, para reconferir o arquivo alterado. A
+reconferência rodou o script da skill com o Trivy 0.52.2 (pela imagem oficial no Docker
+Hub, porque o binário dessa versão saiu dos releases do GitHub) e o relatório saiu idêntico
+ao de outubro.
+
+Duas leituras:
+
+- **a description não casou com um pedido de correção vindo de terceiro.** Ela fala em
+  revisar YAML antes do apply e em escrever manifests. Um texto de revisão que mistura Job,
+  script e evidência, e cuja ação é "corrige", ficou fora das duas
+- **carregada desde o início, ela também não teria pego o defeito.** O erro está na parte
+  que a skill deixa como instrução, os caminhos de escrita, e a instrução foi aplicada a um
+  container e esquecida no outro. Análise na curadoria do Ticket 01, seção 10
+
+A skill de triagem não foi usada: a causa veio escrita na revisão e foi reproduzida com
+`docker run`, com a mesma imagem e o mesmo usuário do manifesto, sem triagem de cluster.
 
 ## O que este registro não prova
 

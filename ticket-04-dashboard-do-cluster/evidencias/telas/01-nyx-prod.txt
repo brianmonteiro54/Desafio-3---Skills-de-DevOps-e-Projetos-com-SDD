@@ -1,0 +1,54 @@
+# tela: ?ns=nyx-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: o da estação, contexto corrente
+# gravada por validar.sh em 2026-12-28T16:23:51-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:23:49 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
+pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+Deployments
+namespace | deployment | prontas/desejadas |
+nyx-prod | nyx-api | 0/2 |
+nyx-prod | nyx-postgres | 1/1 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+nyx-prod | nyx-postgres | ClusterIP | 1/1 |  |
+contagem de endpoints via endpointslices
+Eventos: nyx-prod
+tipo | motivo | objeto | mensagem | vezes | quando |
+Normal | Pulled | Pod/nyx-api-78587b9b89-m6dpc | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 48 | 2026-12-28T19:20:26Z |
+Warning | BackOff | Pod/nyx-api-78587b9b89-6pg2x | Back-off restarting failed container api in pod nyx-api-78587b9b89-6pg2x_nyx-prod(7d9ad878-39ef-4289-9f72-812d6c7eb579) | 203 | 2026-12-28T19:19:17Z |
+Normal | Pulled | Pod/nyx-api-78587b9b89-6pg2x | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 49 | 2026-12-28T19:19:10Z |
+Warning | BackOff | Pod/nyx-api-78587b9b89-m6dpc | Back-off restarting failed container api in pod nyx-api-78587b9b89-m6dpc_nyx-prod(3f9bbd35-aa1a-40c6-9acf-e22a3187e2db) | 194 | 2026-12-28T19:19:04Z |
+Normal | Created | Pod/nyx-api-78587b9b89-6pg2x | Container created | 46 | 2026-12-28T19:03:27Z |
+Normal | Created | Pod/nyx-api-78587b9b89-m6dpc | Container created | 38 | 2026-12-28T18:23:19Z |
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

@@ -1,0 +1,49 @@
+# tela: ?ns=nyx-stg (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: o da estação, contexto corrente
+# gravada por validar.sh em 2026-12-28T16:23:59-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:23:56 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+nyx-stg | nyx-api-64ddf46d7d-v49x9 | 1/1 | Running | Error (histórico) | 2 |
+nyx-stg | nyx-api-64ddf46d7d-ztnxv | 1/1 | Running |  | 0 |
+nyx-stg | nyx-postgres-7ffbcfbbcb-c84jb | 1/1 pronto (sem probe) | Running |  | 0 |
+pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+(histórico) é terminação anterior de um container que voltou a rodar. Não é a causa de um chamado aberto agora: reinício de nó deixa esse campo preenchido em tudo. Vermelho só quando o container não está rodando.
+Deployments
+namespace | deployment | prontas/desejadas |
+nyx-stg | nyx-api | 2/2 |
+nyx-stg | nyx-postgres | 1/1 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+nyx-stg | nyx-api | ClusterIP | 0/0 | nenhum pod casa com o selector |
+nyx-stg | nyx-postgres | ClusterIP | 1/1 |  |
+contagem de endpoints via endpointslices
+Eventos: nyx-stg
+nenhum evento recente neste namespace
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

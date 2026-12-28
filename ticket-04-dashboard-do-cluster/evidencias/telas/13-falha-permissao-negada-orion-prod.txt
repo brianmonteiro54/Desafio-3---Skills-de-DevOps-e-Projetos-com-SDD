@@ -1,0 +1,49 @@
+# tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: kubeconfig-restrito.yaml (cenário de falha)
+# gravada por validar.sh em 2026-12-28T16:24:35-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto c · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:24:32 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+Deployments
+namespace | deployment | prontas/desejadas |
+orion-prod | orion-postgres | 1/1 |
+orion-prod | orion-web | 2/2 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+orion-prod | orion-web | ClusterIP | 2/2 |  |
+contagem de endpoints via endpointslices
+Eventos: orion-prod
+Permissão negada para eventos. O contexto corrente não tem permissão de leitura sobre este tipo de recurso. Usuário identificado pelo cluster: system:serviceaccount:default:retrato-restrito. O restante desta tela continua válido.
+Error from server (Forbidden): events is forbidden: User "system:serviceaccount:default:retrato-restrito" cannot list resource "events" in API group "" in the namespace "orion-prod"
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

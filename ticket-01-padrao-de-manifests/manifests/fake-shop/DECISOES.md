@@ -80,6 +80,40 @@ Esta é a parte da regra 3.2 que nenhuma ferramenta responde. O Trivy sabe dizer
 `readOnlyRootFilesystem` está ausente; ele não sabe **em que caminho** montar o volume
 para que a aplicação continue funcionando com a flag ligada.
 
+### 3.1 O Job precisa dos mesmos dois volumes, e a primeira versão não tinha
+
+**Corrigido em 2026-12-28, depois de a revisão do desafio apontar que o Job falhava.**
+
+A primeira versão deste manifesto montava os dois volumes no Deployment e **só `/tmp` no
+Job**. O raciocínio implícito foi que métricas são coisa do servidor, e o Job não sobe o
+gunicorn. Errado: a exigência não é do gunicorn, é da **importação do módulo**.
+`GunicornPrometheusMetrics(app)` está no topo de `src/index.py` (linhas 19-20), e
+`flask db upgrade` importa `index.py` por causa de `FLASK_APP`. A imagem
+`fabricioveronez/fake-shop:v26` traz `/tmp/metrics` e `PROMETHEUS_MULTIPROC_DIR=/tmp/metrics`,
+mas o `emptyDir` em `/tmp` **esconde** o diretório da imagem. O Job morria antes de
+tocar o banco:
+
+```
+ValueError: one of env PROMETHEUS_MULTIPROC_DIR or env prometheus_multiproc_dir must be set and be a directory
+```
+
+Sem a migração, a tabela `products` não existe, `GET /` responde 500, e como `GET /` é a
+readiness (item 2), o `orion-web` nunca fica pronto.
+
+O conserto foi montar no Job os **mesmos** `tmp` e `metrics` do Deployment e declarar
+`PROMETHEUS_MULTIPROC_DIR` explicitamente, como o Deployment já fazia. Reprodução antes e
+depois, com a mesma imagem, o mesmo usuário 10001 e a raiz somente leitura, em
+`ticket-04-dashboard-do-cluster/evidencias/job-de-migracao-antes-e-depois.txt`.
+
+**A regra que faltou aplicar:** o levantamento de onde a aplicação escreve vale **por
+container**, não por imagem. Todo container que importa o mesmo módulo herda as mesmas
+exigências de escrita da importação, inclusive Job e `initContainer` que rodam outro comando.
+Reconferido pelo script da skill com Trivy 0.52.2 depois do conserto: relatório idêntico ao
+de outubro (`evidencias/relatorios/02-fake-shop-orion-prod.txt`). Nenhuma das regras
+mecânicas pega isso, porque o manifesto antigo também tinha os cinco requisitos da 3.2
+cumpridos. É exatamente a parte da 3.2 que a skill deixa como instrução, e a instrução foi
+seguida para um container e esquecida no outro.
+
 ## 4. As variáveis de ambiente são as cinco que o código lê
 
 `src/index.py:22-26` lê `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_PORT`.

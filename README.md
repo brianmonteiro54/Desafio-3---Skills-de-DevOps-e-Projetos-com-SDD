@@ -117,13 +117,19 @@ porque token inválido, JWT expirado e certificado expirado dão a mesma linha; 
 endpoints responde a pergunta errada**, porque pod em `CrashLoopBackOff` tem endpoint: ele
 só não serve.
 
-O registro das skills tem a resposta que o ticket pediu e que eu não poderia fabricar:
-**nenhuma skill foi carregada neste ticket**, e isso é verificável dos dois lados: 14
-`SKILL.md` no disco, zero num caminho que o runtime varre.
+O registro das skills foi refeito com as duas carregadas: treze frases em sessão limpa,
+oito ativações automáticas, nenhum disparo fora do lugar, e um defeito do próprio painel
+achado pela regra escrita na skill de triagem.
+
+Na rodada 2 (dezembro) a evidência passou a mostrar a tela, e não só o veredito: kube-news
+e fake-shop no ar com os manifests do Ticket 01, os três cenários de falha, em texto e em
+PNG. Consertar o Job de migração do fake-shop, que a revisão apontou, achou mais três
+defeitos de tela que 66 `[ok]` não pegavam.
 
 ## Ambiente
 
-- cluster **k3d** `metacortex` (k3s v1.31.5), `kubectl` v1.33.13
+- cluster **k3d** `metacortex` (k3s v1.31.5), `kubectl` v1.33.13; na rodada 2 do Ticket 04,
+  cluster recriado com k3s v1.35.5, `kubectl` v1.34.1 e Python 3.12
 - `trivy` 0.52.2, `python3` 3.10 com PyYAML
 - Ubuntu 22.04 em WSL2
 - projetos auditados: [`KubeDev/kube-news`](https://github.com/KubeDev/kube-news) (cliente

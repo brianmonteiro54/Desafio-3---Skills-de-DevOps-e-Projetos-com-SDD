@@ -1,0 +1,79 @@
+# tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: o da estação, contexto corrente
+# gravada por validar.sh em 2026-12-28T16:23:44-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:23:41 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+Deployments
+namespace | deployment | prontas/desejadas |
+orion-prod | orion-postgres | 1/1 |
+orion-prod | orion-web | 2/2 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+orion-prod | orion-web | ClusterIP | 2/2 |  |
+contagem de endpoints via endpointslices
+Eventos: orion-prod
+tipo | motivo | objeto | mensagem | vezes | quando |
+Normal | Completed | Job/orion-web-migracao | Job completed | 1 | 2026-12-28T19:06:53Z |
+Normal | Pulled | Pod/orion-web-migracao-l4ltc | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:06:44Z |
+Normal | Created | Pod/orion-web-migracao-l4ltc | Container created | 1 | 2026-12-28T19:06:44Z |
+Normal | Started | Pod/orion-web-migracao-l4ltc | Container started | 1 | 2026-12-28T19:06:44Z |
+Normal | SuccessfulCreate | Job/orion-web-migracao | Created pod: orion-web-migracao-l4ltc | 1 | 2026-12-28T19:06:43Z |
+Normal | Scheduled | Pod/orion-web-migracao-l4ltc | Successfully assigned orion-prod/orion-web-migracao-l4ltc to k3d-metacortex-server-0 | 1 | 2026-12-28T19:06:43.343868Z |
+Normal | Started | Pod/orion-web-5647986875-6dtsg | Container started | 1 | 2026-12-28T19:04:41Z |
+Normal | Started | Pod/orion-web-5647986875-sj9mg | Container started | 1 | 2026-12-28T19:04:41Z |
+Normal | Pulled | Pod/orion-web-5647986875-6dtsg | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:40Z |
+Normal | Created | Pod/orion-web-5647986875-6dtsg | Container created | 1 | 2026-12-28T19:04:40Z |
+Normal | Pulled | Pod/orion-web-5647986875-sj9mg | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:40Z |
+Normal | Created | Pod/orion-web-5647986875-sj9mg | Container created | 1 | 2026-12-28T19:04:40Z |
+Normal | SuccessfulCreate | ReplicaSet/orion-web-5647986875 | Created pod: orion-web-5647986875-sj9mg | 1 | 2026-12-28T19:04:39Z |
+Normal | SuccessfulCreate | ReplicaSet/orion-web-5647986875 | Created pod: orion-web-5647986875-6dtsg | 1 | 2026-12-28T19:04:39Z |
+Normal | ScalingReplicaSet | Deployment/orion-web | Scaled up replica set orion-web-5647986875 from 0 to 2 | 1 | 2026-12-28T19:04:39Z |
+Normal | Scheduled | Pod/orion-web-5647986875-6dtsg | Successfully assigned orion-prod/orion-web-5647986875-6dtsg to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:39.412381Z |
+Normal | Scheduled | Pod/orion-web-5647986875-sj9mg | Successfully assigned orion-prod/orion-web-5647986875-sj9mg to k3d-metacortex-server-0 | 1 | 2026-12-28T19:04:39.349886Z |
+Normal | Completed | Job/orion-web-migracao | Job completed | 1 | 2026-12-28T19:04:36Z |
+Normal | Pulled | Pod/orion-web-migracao-c6bdx | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:25Z |
+Normal | Created | Pod/orion-web-migracao-c6bdx | Container created | 1 | 2026-12-28T19:04:25Z |
+Normal | Started | Pod/orion-web-migracao-c6bdx | Container started | 1 | 2026-12-28T19:04:25Z |
+Normal | SuccessfulCreate | Job/orion-web-migracao | Created pod: orion-web-migracao-c6bdx | 1 | 2026-12-28T19:04:24Z |
+Normal | Scheduled | Pod/orion-web-migracao-c6bdx | Successfully assigned orion-prod/orion-web-migracao-c6bdx to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:24.289444Z |
+Warning | Unhealthy | Pod/orion-postgres-5b9d564c65-h8n6m | Readiness probe failed: /run/postgresql:5432 - no response | 1 | 2026-12-28T19:04:21Z |
+Normal | Started | Pod/orion-postgres-5b9d564c65-h8n6m | Container started | 1 | 2026-12-28T19:04:11Z |
+Normal | Pulled | Pod/orion-postgres-5b9d564c65-h8n6m | Container image "postgres:16-alpine" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:10Z |
+Normal | Created | Pod/orion-postgres-5b9d564c65-h8n6m | Container created | 1 | 2026-12-28T19:04:10Z |
+Normal | SuccessfulCreate | ReplicaSet/orion-postgres-5b9d564c65 | Created pod: orion-postgres-5b9d564c65-h8n6m | 1 | 2026-12-28T19:04:09Z |
+Normal | ScalingReplicaSet | Deployment/orion-postgres | Scaled up replica set orion-postgres-5b9d564c65 from 0 to 1 | 1 | 2026-12-28T19:04:09Z |
+Normal | Scheduled | Pod/orion-postgres-5b9d564c65-h8n6m | Successfully assigned orion-prod/orion-postgres-5b9d564c65-h8n6m to k3d-metacortex-server-0 | 1 | 2026-12-28T19:04:09.748052Z |
+Normal | NoPods | PodDisruptionBudget/orion-web | No matching pods found | 2 | 2026-12-28T19:04:07Z |
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

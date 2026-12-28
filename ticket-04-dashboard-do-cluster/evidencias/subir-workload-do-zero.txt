@@ -1,0 +1,169 @@
+]633;E;printf '# laboratorio/subir-workload.sh, primeira execucao com nyx-dev e orion-prod recriados do zero\\n';05edc2b5-fc37-46e2-abe8-878da502a999]633;C# laboratorio/subir-workload.sh, primeira execucao com nyx-dev e orion-prod recriados do zero
+# (kubectl delete ns nyx-dev orion-prod antes). Saida real, 2026-12-28 ~19:04Z, k3d-metacortex.
+# A ordem e a de um deploy: banco -> migracao (Job) -> aplicacao.
+
+contexto corrente: k3d-metacortex
+
+=== PARTE A: projetos sadios, dos manifests do Ticket 01 ===
+--- A1. namespace, Secret, ServiceAccount, Service: tudo menos o workload da aplicacao ---
+  kube-news/nyx-dev.yaml (exceto=Deployment)
+    Secret/nyx-db: 'password' preenchida com a senha de laboratório
+    apply: namespace/nyx-dev created
+    apply: secret/nyx-db created
+    apply: serviceaccount/nyx-api created
+    apply: configmap/nyx-api created
+    apply: service/nyx-api created
+  fake-shop/orion-prod.yaml (exceto=Deployment,Job)
+    Secret/orion-db: 'password' preenchida com a senha de laboratório
+    apply: namespace/orion-prod created
+    apply: secret/orion-db created
+    apply: serviceaccount/orion-web created
+    apply: service/orion-web created
+    apply: poddisruptionbudget.policy/orion-web created
+--- A2. os bancos, e esperar ficarem prontos ---
+  kube-news/nyx-dev-postgres.yaml
+    Deployment/nyx-postgres [postgres]: registry.metacortex.io/base/postgres:16-alpine -> postgres:16-alpine
+    apply: serviceaccount/nyx-postgres created
+    apply: deployment.apps/nyx-postgres created
+    apply: service/nyx-postgres created
+  fake-shop/orion-prod-postgres.yaml
+    Deployment/orion-postgres [postgres]: registry.metacortex.io/base/postgres:16-alpine -> postgres:16-alpine
+    apply: serviceaccount/orion-postgres created
+    apply: deployment.apps/orion-postgres created
+    apply: service/orion-postgres created
+  nyx-dev/nyx-postgres       pronto
+  orion-prod/orion-postgres  pronto
+--- A3. a migracao do fake-shop, antes da aplicacao ---
+  fake-shop/orion-prod.yaml (apenas=Job)
+    Job/orion-web-migracao [migracao]: registry.metacortex.io/orion/fake-shop:1.14.2 -> fabricioveronez/fake-shop:v26
+    apply: job.batch/orion-web-migracao created
+  migracao concluida: 1 upgrade(s) do alembic (0 = o banco ja estava na ultima versao)
+  tabelas no banco: alembic_version order_items orders products
+--- A4. as aplicacoes, com banco pronto e schema migrado ---
+  kube-news/nyx-dev.yaml (apenas=Deployment)
+    Deployment/nyx-api [api]: registry.metacortex.io/nyx/kube-news:1.0.0 -> fabricioveronez/kube-news:v1
+    apply: deployment.apps/nyx-api created
+  fake-shop/orion-prod.yaml (apenas=Deployment)
+    Deployment/orion-web [web]: registry.metacortex.io/orion/fake-shop:1.14.2 -> fabricioveronez/fake-shop:v26
+    apply: deployment.apps/orion-web created
+  nyx-dev/nyx-api            pronto
+  orion-prod/orion-web       pronto
+
+=== PARTE B: os tres chamados do Ticket 02, quebrados de proposito ===
+  chamado-01-nyx-prod
+    apply: namespace/nyx-prod unchanged
+    apply: deployment.apps/nyx-postgres unchanged
+    apply: service/nyx-postgres unchanged
+    apply: deployment.apps/nyx-api unchanged
+    apply: service/nyx-api unchanged
+  chamado-02-orion-stg
+    apply: namespace/orion-stg unchanged
+    apply: deployment.apps/orion-postgres unchanged
+    apply: service/orion-postgres unchanged
+    apply: deployment.apps/orion-web unchanged
+    apply: service/orion-web unchanged
+  chamado-03-nyx-stg
+    apply: namespace/nyx-stg unchanged
+    apply: deployment.apps/nyx-postgres unchanged
+    apply: service/nyx-postgres unchanged
+    apply: deployment.apps/nyx-api unchanged
+    apply: service/nyx-api unchanged
+  os defeitos levam alguns minutos para se manifestar (CrashLoopBackOff, ImagePullBackOff)
+
+=== estado ===
+
+  --- nyx-dev ---
+  NAME READY UP-TO-DATE AVAILABLE AGE
+  deployment.apps/nyx-api 1/1 1 1 20s
+  deployment.apps/nyx-postgres 1/1 1 1 50s
+  
+  NAME READY STATUS RESTARTS AGE
+  pod/nyx-api-5784fd678-76896 1/1 Running 0 20s
+  pod/nyx-postgres-5757b6869-pjd7w 1/1 Running 0 50s
+  
+  NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
+  service/nyx-api ClusterIP 10.43.89.117 <none> 80/TCP 52s
+  service/nyx-postgres ClusterIP 10.43.207.81 <none> 5432/TCP 50s
+  
+  NAME ADDRESSTYPE PORTS ENDPOINTS AGE
+  endpointslice.discovery.k8s.io/nyx-api-z7g7c IPv4 8080 10.42.2.25 52s
+  endpointslice.discovery.k8s.io/nyx-postgres-h9z4r IPv4 5432 10.42.2.23 50s
+
+  --- orion-prod ---
+  NAME READY UP-TO-DATE AVAILABLE AGE
+  deployment.apps/orion-postgres 1/1 1 1 49s
+  deployment.apps/orion-web 2/2 2 2 19s
+  
+  NAME STATUS COMPLETIONS DURATION AGE
+  job.batch/orion-web-migracao Complete 1/1 12s 35s
+  
+  NAME READY STATUS RESTARTS AGE
+  pod/orion-postgres-5b9d564c65-h8n6m 1/1 Running 0 50s
+  pod/orion-web-5647986875-6dtsg 1/1 Running 0 20s
+  pod/orion-web-5647986875-sj9mg 1/1 Running 0 20s
+  pod/orion-web-migracao-c6bdx 0/1 Completed 0 35s
+  
+  NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
+  service/orion-postgres ClusterIP 10.43.226.47 <none> 5432/TCP 50s
+  service/orion-web ClusterIP 10.43.135.249 <none> 80/TCP 52s
+  
+  NAME ADDRESSTYPE PORTS ENDPOINTS AGE
+  endpointslice.discovery.k8s.io/orion-postgres-rs7tv IPv4 5432 10.42.0.21 50s
+  endpointslice.discovery.k8s.io/orion-web-94lj2 IPv4 5000 10.42.0.22,10.42.2.26 52s
+
+  --- nyx-prod ---
+  NAME READY UP-TO-DATE AVAILABLE AGE
+  deployment.apps/nyx-api 0/2 2 0 3h31m
+  deployment.apps/nyx-postgres 1/1 1 1 3h31m
+  
+  NAME READY STATUS RESTARTS AGE
+  pod/nyx-api-78587b9b89-6pg2x 0/1 CrashLoopBackOff 45 (87s ago) 3h31m
+  pod/nyx-api-78587b9b89-m6dpc 0/1 OOMKilled 45 (5m9s ago) 3h31m
+  pod/nyx-postgres-7ffbcfbbcb-5cbdw 1/1 Running 0 3h31m
+  
+  NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
+  service/nyx-api ClusterIP 10.43.62.206 <none> 80/TCP 3h31m
+  service/nyx-postgres ClusterIP 10.43.245.2 <none> 5432/TCP 3h31m
+  
+  NAME ADDRESSTYPE PORTS ENDPOINTS AGE
+  endpointslice.discovery.k8s.io/nyx-api-lv4s5 IPv4 8080 10.42.0.11,10.42.2.14 3h31m
+  endpointslice.discovery.k8s.io/nyx-postgres-7gvnp IPv4 5432 10.42.2.13 3h31m
+
+  --- orion-stg ---
+  NAME READY UP-TO-DATE AVAILABLE AGE
+  deployment.apps/orion-postgres 1/1 1 1 3h31m
+  deployment.apps/orion-web 0/3 3 0 3h31m
+  
+  NAME READY STATUS RESTARTS AGE
+  pod/orion-postgres-67b9654ccf-hrlcr 1/1 Running 0 3h31m
+  pod/orion-web-5d4f6574bd-fm6hn 0/1 ImagePullBackOff 0 3h31m
+  pod/orion-web-5d4f6574bd-nq2ng 0/1 ImagePullBackOff 0 3h31m
+  pod/orion-web-5d4f6574bd-v47zd 0/1 ImagePullBackOff 0 3h31m
+  
+  NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
+  service/orion-postgres ClusterIP 10.43.209.236 <none> 5432/TCP 3h31m
+  service/orion-web ClusterIP 10.43.235.186 <none> 80/TCP 3h31m
+  
+  NAME ADDRESSTYPE PORTS ENDPOINTS AGE
+  endpointslice.discovery.k8s.io/orion-postgres-z8mft IPv4 5432 10.42.2.15 3h31m
+  endpointslice.discovery.k8s.io/orion-web-tqx4c IPv4 5000 10.42.2.16,10.42.0.12,10.42.0.13 3h31m
+
+  --- nyx-stg ---
+  NAME READY UP-TO-DATE AVAILABLE AGE
+  deployment.apps/nyx-api 2/2 2 2 3h31m
+  deployment.apps/nyx-postgres 1/1 1 1 3h31m
+  
+  NAME READY STATUS RESTARTS AGE
+  pod/nyx-api-64ddf46d7d-v49x9 1/1 Running 2 (3h31m ago) 3h31m
+  pod/nyx-api-64ddf46d7d-ztnxv 1/1 Running 0 3h31m
+  pod/nyx-postgres-7ffbcfbbcb-c84jb 1/1 Running 0 3h31m
+  
+  NAME TYPE CLUSTER-IP EXTERNAL-IP PORT(S) AGE
+  service/nyx-api ClusterIP 10.43.153.32 <none> 80/TCP 3h31m
+  service/nyx-postgres ClusterIP 10.43.186.26 <none> 5432/TCP 3h31m
+  
+  NAME ADDRESSTYPE PORTS ENDPOINTS AGE
+  endpointslice.discovery.k8s.io/nyx-api-8sf52 IPv4 <unset> <unset> 3h31m
+  endpointslice.discovery.k8s.io/nyx-postgres-hzklk IPv4 5432 10.42.2.17 3h31m
+
+Workload no ar. O dashboard le o CONTEXTO CORRENTE do kubeconfig: k3d-metacortex

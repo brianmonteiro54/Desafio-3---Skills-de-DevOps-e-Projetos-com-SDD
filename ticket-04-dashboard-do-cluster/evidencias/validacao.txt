@@ -1,13 +1,281 @@
 Validação do Ticket 04: cluster-retrato
-data: 2026-10-26T21:51:00-03:00
-kubectl: v1.33.13
-python: Python 3.10.12
+data: 2026-12-28T16:23:35-03:00
+contexto corrente: k3d-metacortex
+kubectl: v1.34.1   servidor: v1.35.5+k3s1
+python: Python 3.12.3
+namespaces no cluster: default kube-node-lease kube-public kube-system nyx-dev nyx-prod nyx-stg orion-prod orion-stg
+cada seção traz, abaixo das verificações, a tela que elas leram (texto do HTML servido)
+
+=== PRÉ-REQUISITO: kube-news e fake-shop no ar, com os manifests do Ticket 01
+  nyx-dev    <- ticket-01-padrao-de-manifests/manifests/kube-news/
+  orion-prod <- ticket-01-padrao-de-manifests/manifests/fake-shop/
+  (aplicados por laboratorio/subir-workload.sh: só imagem e senha trocadas no apply)
+  [ok]     nyx-dev: deployment nyx-api em 1/1
+  [ok]     nyx-dev: deployment nyx-postgres em 1/1
+  [ok]     nyx-dev: service nyx-api com 1/1 endpoints
+  [ok]     nyx-dev: service nyx-postgres com 1/1 endpoints
+  [ok]     nyx-dev: zero quebrados na tabela de namespaces
+  [ok]     nyx-dev: nenhum pod em prontidão presumida (todos têm probe)
+
+  +-- tela evidencias/telas/02-nyx-dev.txt   (captura do mesmo cenário: evidencias/capturas/02-nyx-dev.png)
+  | # tela: ?ns=nyx-dev (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:40-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:37 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-dev | nyx-api-5784fd678-76896 | 1/1 | Running |  | 0 |
+  | nyx-dev | nyx-postgres-5757b6869-pjd7w | 1/1 | Running |  | 0 |
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-dev | nyx-api | 1/1 |
+  | nyx-dev | nyx-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-dev | nyx-api | ClusterIP | 1/1 |  |
+  | nyx-dev | nyx-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: nyx-dev
+  | tipo | motivo | objeto | mensagem | vezes | quando |
+  | Normal | Started | Pod/nyx-api-5784fd678-76896 | Container started | 1 | 2026-12-28T19:04:40Z |
+  | Normal | Pulled | Pod/nyx-api-5784fd678-76896 | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:39Z |
+  | Normal | Created | Pod/nyx-api-5784fd678-76896 | Container created | 1 | 2026-12-28T19:04:39Z |
+  | Normal | SuccessfulCreate | ReplicaSet/nyx-api-5784fd678 | Created pod: nyx-api-5784fd678-76896 | 1 | 2026-12-28T19:04:38Z |
+  | Normal | ScalingReplicaSet | Deployment/nyx-api | Scaled up replica set nyx-api-5784fd678 from 0 to 1 | 1 | 2026-12-28T19:04:38Z |
+  | Normal | Scheduled | Pod/nyx-api-5784fd678-76896 | Successfully assigned nyx-dev/nyx-api-5784fd678-76896 to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:38.785735Z |
+  | Normal | Pulled | Pod/nyx-postgres-5757b6869-pjd7w | Container image "postgres:16-alpine" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:10Z |
+  | Normal | Created | Pod/nyx-postgres-5757b6869-pjd7w | Container created | 1 | 2026-12-28T19:04:10Z |
+  | Normal | Started | Pod/nyx-postgres-5757b6869-pjd7w | Container started | 1 | 2026-12-28T19:04:10Z |
+  | Normal | SuccessfulCreate | ReplicaSet/nyx-postgres-5757b6869 | Created pod: nyx-postgres-5757b6869-pjd7w | 1 | 2026-12-28T19:04:08Z |
+  | Normal | ScalingReplicaSet | Deployment/nyx-postgres | Scaled up replica set nyx-postgres-5757b6869 from 0 to 1 | 1 | 2026-12-28T19:04:08Z |
+  | Normal | Scheduled | Pod/nyx-postgres-5757b6869-pjd7w | Successfully assigned nyx-dev/nyx-postgres-5757b6869-pjd7w to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:08.949677Z |
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 02-nyx-dev
+  [ok]     orion-prod: deployment orion-web em 2/2
+  [ok]     orion-prod: deployment orion-postgres em 1/1
+  [ok]     orion-prod: service orion-web com 2/2 endpoints
+  [ok]     orion-prod: o pod do Job de migração aparece concluído, não quebrado
+  [ok]     orion-prod: zero quebrados na tabela de namespaces
+  [ok]     orion-prod: nenhum pod em prontidão presumida (readiness em GET /)
+  [ok]     orion-prod: nenhuma readiness em 500 nos eventos
+  [ok]     orion-prod: Job/orion-web-migracao com status.succeeded=1
+
+  +-- tela evidencias/telas/03-orion-prod.txt   (captura do mesmo cenário: evidencias/capturas/03-orion-prod.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:44-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:41 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | orion-prod | orion-postgres | 1/1 |
+  | orion-prod | orion-web | 2/2 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+  | orion-prod | orion-web | ClusterIP | 2/2 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: orion-prod
+  | tipo | motivo | objeto | mensagem | vezes | quando |
+  | Normal | Completed | Job/orion-web-migracao | Job completed | 1 | 2026-12-28T19:06:53Z |
+  | Normal | Pulled | Pod/orion-web-migracao-l4ltc | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:06:44Z |
+  | Normal | Created | Pod/orion-web-migracao-l4ltc | Container created | 1 | 2026-12-28T19:06:44Z |
+  | Normal | Started | Pod/orion-web-migracao-l4ltc | Container started | 1 | 2026-12-28T19:06:44Z |
+  | Normal | SuccessfulCreate | Job/orion-web-migracao | Created pod: orion-web-migracao-l4ltc | 1 | 2026-12-28T19:06:43Z |
+  | Normal | Scheduled | Pod/orion-web-migracao-l4ltc | Successfully assigned orion-prod/orion-web-migracao-l4ltc to k3d-metacortex-server-0 | 1 | 2026-12-28T19:06:43.343868Z |
+  | Normal | Started | Pod/orion-web-5647986875-6dtsg | Container started | 1 | 2026-12-28T19:04:41Z |
+  | Normal | Started | Pod/orion-web-5647986875-sj9mg | Container started | 1 | 2026-12-28T19:04:41Z |
+  | Normal | Pulled | Pod/orion-web-5647986875-6dtsg | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:40Z |
+  | Normal | Created | Pod/orion-web-5647986875-6dtsg | Container created | 1 | 2026-12-28T19:04:40Z |
+  | Normal | Pulled | Pod/orion-web-5647986875-sj9mg | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:40Z |
+  | Normal | Created | Pod/orion-web-5647986875-sj9mg | Container created | 1 | 2026-12-28T19:04:40Z |
+  | Normal | SuccessfulCreate | ReplicaSet/orion-web-5647986875 | Created pod: orion-web-5647986875-sj9mg | 1 | 2026-12-28T19:04:39Z |
+  | Normal | SuccessfulCreate | ReplicaSet/orion-web-5647986875 | Created pod: orion-web-5647986875-6dtsg | 1 | 2026-12-28T19:04:39Z |
+  | Normal | ScalingReplicaSet | Deployment/orion-web | Scaled up replica set orion-web-5647986875 from 0 to 2 | 1 | 2026-12-28T19:04:39Z |
+  | Normal | Scheduled | Pod/orion-web-5647986875-6dtsg | Successfully assigned orion-prod/orion-web-5647986875-6dtsg to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:39.412381Z |
+  | Normal | Scheduled | Pod/orion-web-5647986875-sj9mg | Successfully assigned orion-prod/orion-web-5647986875-sj9mg to k3d-metacortex-server-0 | 1 | 2026-12-28T19:04:39.349886Z |
+  | Normal | Completed | Job/orion-web-migracao | Job completed | 1 | 2026-12-28T19:04:36Z |
+  | Normal | Pulled | Pod/orion-web-migracao-c6bdx | Container image "fabricioveronez/fake-shop:v26" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:25Z |
+  | Normal | Created | Pod/orion-web-migracao-c6bdx | Container created | 1 | 2026-12-28T19:04:25Z |
+  | Normal | Started | Pod/orion-web-migracao-c6bdx | Container started | 1 | 2026-12-28T19:04:25Z |
+  | Normal | SuccessfulCreate | Job/orion-web-migracao | Created pod: orion-web-migracao-c6bdx | 1 | 2026-12-28T19:04:24Z |
+  | Normal | Scheduled | Pod/orion-web-migracao-c6bdx | Successfully assigned orion-prod/orion-web-migracao-c6bdx to k3d-metacortex-agent-0 | 1 | 2026-12-28T19:04:24.289444Z |
+  | Warning | Unhealthy | Pod/orion-postgres-5b9d564c65-h8n6m | Readiness probe failed: /run/postgresql:5432 - no response | 1 | 2026-12-28T19:04:21Z |
+  | Normal | Started | Pod/orion-postgres-5b9d564c65-h8n6m | Container started | 1 | 2026-12-28T19:04:11Z |
+  | Normal | Pulled | Pod/orion-postgres-5b9d564c65-h8n6m | Container image "postgres:16-alpine" already present on machine and can be accessed by the pod | 1 | 2026-12-28T19:04:10Z |
+  | Normal | Created | Pod/orion-postgres-5b9d564c65-h8n6m | Container created | 1 | 2026-12-28T19:04:10Z |
+  | Normal | SuccessfulCreate | ReplicaSet/orion-postgres-5b9d564c65 | Created pod: orion-postgres-5b9d564c65-h8n6m | 1 | 2026-12-28T19:04:09Z |
+  | Normal | ScalingReplicaSet | Deployment/orion-postgres | Scaled up replica set orion-postgres-5b9d564c65 from 0 to 1 | 1 | 2026-12-28T19:04:09Z |
+  | Normal | Scheduled | Pod/orion-postgres-5b9d564c65-h8n6m | Successfully assigned orion-prod/orion-postgres-5b9d564c65-h8n6m to k3d-metacortex-server-0 | 1 | 2026-12-28T19:04:09.748052Z |
+  | Normal | NoPods | PodDisruptionBudget/orion-web | No matching pods found | 2 | 2026-12-28T19:04:07Z |
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 03-orion-prod
+  [ok]     visão geral: namespace nyx-dev listado
+  [ok]     visão geral: namespace orion-prod listado
+  [ok]     visão geral: namespace nyx-prod listado
+  [ok]     visão geral: namespace orion-stg listado
+  [ok]     visão geral: namespace nyx-stg listado
+  [ok]     visão geral: eventos pedem um namespace (get events -A é caro)
+
+  +-- tela evidencias/telas/00-visao-geral.txt   (captura do mesmo cenário: evidencias/capturas/00-visao-geral.png)
+  | # tela: ?ns= (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:47-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:45 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | orion-stg | orion-web-5d4f6574bd-fm6hn | 0/1 | ImagePullBackOff |  | 0 |
+  | orion-stg | orion-web-5d4f6574bd-nq2ng | 0/1 | ImagePullBackOff |  | 0 |
+  | orion-stg | orion-web-5d4f6574bd-v47zd | 0/1 | ImagePullBackOff |  | 0 |
+  | kube-system | coredns-8db54c48d-crg2z | 1/1 | Running |  | 0 |
+  | kube-system | helm-install-traefik-crd-ccwnr | concluído | Succeeded |  | 0 |
+  | kube-system | helm-install-traefik-vtmdq | concluído | Succeeded |  | 1 |
+  | kube-system | local-path-provisioner-5d9d9885bc-8rfl9 | 1/1 pronto (sem probe) | Running |  | 0 |
+  | kube-system | metrics-server-786d997795-92g5n | 1/1 | Running |  | 0 |
+  | kube-system | svclb-traefik-661169fb-nqx57 | 2/2 pronto (sem probe) | Running |  | 0 |
+  | kube-system | svclb-traefik-661169fb-v76nb | 2/2 pronto (sem probe) | Running |  | 0 |
+  | kube-system | traefik-9bcdbbd9-2p26s | 1/1 | Running |  | 0 |
+  | nyx-dev | nyx-api-5784fd678-76896 | 1/1 | Running |  | 0 |
+  | nyx-dev | nyx-postgres-5757b6869-pjd7w | 1/1 | Running |  | 0 |
+  | nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
+  | nyx-stg | nyx-api-64ddf46d7d-v49x9 | 1/1 | Running | Error (histórico) | 2 |
+  | nyx-stg | nyx-api-64ddf46d7d-ztnxv | 1/1 | Running |  | 0 |
+  | nyx-stg | nyx-postgres-7ffbcfbbcb-c84jb | 1/1 pronto (sem probe) | Running |  | 0 |
+  | orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+  | orion-stg | orion-postgres-67b9654ccf-hrlcr | 1/1 pronto (sem probe) | Running |  | 0 |
+  | pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+  | (histórico) é terminação anterior de um container que voltou a rodar. Não é a causa de um chamado aberto agora: reinício de nó deixa esse campo preenchido em tudo. Vermelho só quando o container não está rodando.
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-prod | nyx-api | 0/2 |
+  | orion-stg | orion-web | 0/3 |
+  | kube-system | coredns | 1/1 |
+  | kube-system | local-path-provisioner | 1/1 |
+  | kube-system | metrics-server | 1/1 |
+  | kube-system | traefik | 1/1 |
+  | nyx-dev | nyx-api | 1/1 |
+  | nyx-dev | nyx-postgres | 1/1 |
+  | nyx-prod | nyx-postgres | 1/1 |
+  | nyx-stg | nyx-api | 2/2 |
+  | nyx-stg | nyx-postgres | 1/1 |
+  | orion-prod | orion-postgres | 1/1 |
+  | orion-prod | orion-web | 2/2 |
+  | orion-stg | orion-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+  | nyx-stg | nyx-api | ClusterIP | 0/0 | nenhum pod casa com o selector |
+  | orion-stg | orion-web | ClusterIP | 0/3 | 3 endpoint(s) existem, nenhum pronto |
+  | default | kubernetes | ClusterIP | 1/1 |  |
+  | kube-system | kube-dns | ClusterIP | 1/1 |  |
+  | kube-system | metrics-server | ClusterIP | 1/1 |  |
+  | kube-system | traefik | LoadBalancer | 1/1 |  |
+  | nyx-dev | nyx-api | ClusterIP | 1/1 |  |
+  | nyx-dev | nyx-postgres | ClusterIP | 1/1 |  |
+  | nyx-prod | nyx-postgres | ClusterIP | 1/1 |  |
+  | nyx-stg | nyx-postgres | ClusterIP | 1/1 |  |
+  | orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+  | orion-prod | orion-web | ClusterIP | 2/2 |  |
+  | orion-stg | orion-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos
+  | selecione um namespace para ver os eventos: get events -A é a consulta mais cara e quase sempre inútil
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 00-visao-geral
 
 === CA-08: nenhum caminho do código executa verbo de escrita
   [ok]     varredura do fonte: CA-08 ok: nenhum verbo de escrita no fonte, subprocesso confinado a _kubectl
-  [ok]     testes de unidade: Ran 43 tests OK
+  [ok]     testes de unidade: Ran 49 tests OK
 
-=== CA-01: os seis itens do RF-02 contra o cluster real
+=== CA-01: os seis itens do RF-02 contra o cluster real (nyx-prod, chamado 1 do Ticket 02)
   [ok]     seção Namespaces presente
   [ok]     seção Pods presente
   [ok]     seção Deployments presente
@@ -19,78 +287,526 @@ python: Python 3.10.12
   [ok]     fonte dos endpoints declarada
   [ok]     contagem de quebrados por namespace
 
+  +-- tela evidencias/telas/01-nyx-prod.txt   (captura do mesmo cenário: evidencias/capturas/01-nyx-prod.png)
+  | # tela: ?ns=nyx-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:51-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:49 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
+  | pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-prod | nyx-api | 0/2 |
+  | nyx-prod | nyx-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+  | nyx-prod | nyx-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: nyx-prod
+  | tipo | motivo | objeto | mensagem | vezes | quando |
+  | Normal | Pulled | Pod/nyx-api-78587b9b89-m6dpc | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 48 | 2026-12-28T19:20:26Z |
+  | Warning | BackOff | Pod/nyx-api-78587b9b89-6pg2x | Back-off restarting failed container api in pod nyx-api-78587b9b89-6pg2x_nyx-prod(7d9ad878-39ef-4289-9f72-812d6c7eb579) | 203 | 2026-12-28T19:19:17Z |
+  | Normal | Pulled | Pod/nyx-api-78587b9b89-6pg2x | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 49 | 2026-12-28T19:19:10Z |
+  | Warning | BackOff | Pod/nyx-api-78587b9b89-m6dpc | Back-off restarting failed container api in pod nyx-api-78587b9b89-m6dpc_nyx-prod(3f9bbd35-aa1a-40c6-9acf-e22a3187e2db) | 194 | 2026-12-28T19:19:04Z |
+  | Normal | Created | Pod/nyx-api-78587b9b89-6pg2x | Container created | 46 | 2026-12-28T19:03:27Z |
+  | Normal | Created | Pod/nyx-api-78587b9b89-m6dpc | Container created | 38 | 2026-12-28T18:23:19Z |
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 01-nyx-prod
+
 === CA-01b: a tela responde por HTTP, em loopback por padrão
   [ok]     escutando em 127.0.0.1 (loopback) por padrão
   [ok]     GET / respondeu 200
   [ok]     filtro da query string aplicado (só pod com 'api')
-  [ok]     filtro excluiu o que não casa (postgres fora)
+  [ok]     filtro excluiu o que não casa (postgres fora, inclusive dos eventos)
 
-=== CA-02: readyReplicas ausente aparece como 0/N, não como erro
+  +-- tela evidencias/telas/04-nyx-prod-busca-api-http.txt   (captura do mesmo cenário: evidencias/capturas/04-nyx-prod-busca-api-http.png)
+  | # tela: GET /?ns=nyx-prod&q=api, servida por HTTP em 127.0.0.1:8787
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:55-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:53 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-prod | nyx-api | 0/2 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+  | contagem de endpoints via endpointslices
+  | Eventos: nyx-prod
+  | tipo | motivo | objeto | mensagem | vezes | quando |
+  | Normal | Pulled | Pod/nyx-api-78587b9b89-m6dpc | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 48 | 2026-12-28T19:20:26Z |
+  | Warning | BackOff | Pod/nyx-api-78587b9b89-6pg2x | Back-off restarting failed container api in pod nyx-api-78587b9b89-6pg2x_nyx-prod(7d9ad878-39ef-4289-9f72-812d6c7eb579) | 203 | 2026-12-28T19:19:17Z |
+  | Normal | Pulled | Pod/nyx-api-78587b9b89-6pg2x | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 49 | 2026-12-28T19:19:10Z |
+  | Warning | BackOff | Pod/nyx-api-78587b9b89-m6dpc | Back-off restarting failed container api in pod nyx-api-78587b9b89-m6dpc_nyx-prod(3f9bbd35-aa1a-40c6-9acf-e22a3187e2db) | 194 | 2026-12-28T19:19:04Z |
+  | Normal | Created | Pod/nyx-api-78587b9b89-6pg2x | Container created | 46 | 2026-12-28T19:03:27Z |
+  | Normal | Created | Pod/nyx-api-78587b9b89-m6dpc | Container created | 38 | 2026-12-28T18:23:19Z |
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 04-nyx-prod-busca-api-http
+
+=== CA-02: readyReplicas ausente aparece como 0/N, não como erro (tela 01-nyx-prod, acima)
   [ok]     deployment nyx-api em 0/2
   [ok]     deployment saudável em 1/1
   [ok]     nenhum rastro de exceção
 
 === CA-03: Service por endpoints prontos/total, nos dois modos de vazio
-  [ok]     nyx-prod/nyx-api: 0/2, endpoints existem e não servem
+  [ok]     nyx-prod/nyx-api: 0/2, endpoints existem e não servem (tela 01-nyx-prod)
   [ok]     nyx-stg/nyx-api: 0/0, selector não casa
   [ok]     chave ausente e chave nula não quebraram
 
+  +-- tela evidencias/telas/05-nyx-stg.txt   (captura do mesmo cenário: evidencias/capturas/05-nyx-stg.png)
+  | # tela: ?ns=nyx-stg (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:23:59-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:23:56 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-stg | nyx-api-64ddf46d7d-v49x9 | 1/1 | Running | Error (histórico) | 2 |
+  | nyx-stg | nyx-api-64ddf46d7d-ztnxv | 1/1 | Running |  | 0 |
+  | nyx-stg | nyx-postgres-7ffbcfbbcb-c84jb | 1/1 pronto (sem probe) | Running |  | 0 |
+  | pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+  | (histórico) é terminação anterior de um container que voltou a rodar. Não é a causa de um chamado aberto agora: reinício de nó deixa esse campo preenchido em tudo. Vermelho só quando o container não está rodando.
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-stg | nyx-api | 2/2 |
+  | nyx-stg | nyx-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-stg | nyx-api | ClusterIP | 0/0 | nenhum pod casa com o selector |
+  | nyx-stg | nyx-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: nyx-stg
+  | nenhum evento recente neste namespace
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 05-nyx-stg
+
 === CA-04: CrashLoopBackOff com OOMKilled, apesar de phase: Running
-  [ok]     estado e causa juntos na mesma linha
+  [ok]     estado e causa juntos na mesma linha (CrashLoopBackOff ou Terminated, tela 01-nyx-prod)
   [ok]     ImagePullBackOff em orion-stg
   [ok]     a tag errada aparece no evento
 
-=== RF-03: prontidão presumida é marcada como presumida
+  +-- tela evidencias/telas/06-orion-stg.txt   (captura do mesmo cenário: evidencias/capturas/06-orion-stg.png)
+  | # tela: ?ns=orion-stg (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: o da estação, contexto corrente
+  | # gravada por validar.sh em 2026-12-28T16:24:04-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:24:00 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | orion-stg | orion-web-5d4f6574bd-fm6hn | 0/1 | ImagePullBackOff |  | 0 |
+  | orion-stg | orion-web-5d4f6574bd-nq2ng | 0/1 | ImagePullBackOff |  | 0 |
+  | orion-stg | orion-web-5d4f6574bd-v47zd | 0/1 | ImagePullBackOff |  | 0 |
+  | orion-stg | orion-postgres-67b9654ccf-hrlcr | 1/1 pronto (sem probe) | Running |  | 0 |
+  | pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | orion-stg | orion-web | 0/3 |
+  | orion-stg | orion-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | orion-stg | orion-web | ClusterIP | 0/3 | 3 endpoint(s) existem, nenhum pronto |
+  | orion-stg | orion-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: orion-stg
+  | tipo | motivo | objeto | mensagem | vezes | quando |
+  | Normal | BackOff | Pod/orion-web-5d4f6574bd-fm6hn | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1006 | 2026-12-28T19:23:29Z |
+  | Warning | Failed | Pod/orion-web-5d4f6574bd-fm6hn | Error: ImagePullBackOff | 1006 | 2026-12-28T19:23:29Z |
+  | Normal | BackOff | Pod/orion-web-5d4f6574bd-nq2ng | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1004 | 2026-12-28T19:23:22Z |
+  | Warning | Failed | Pod/orion-web-5d4f6574bd-nq2ng | Error: ImagePullBackOff | 1004 | 2026-12-28T19:23:22Z |
+  | Normal | BackOff | Pod/orion-web-5d4f6574bd-v47zd | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1007 | 2026-12-28T19:23:22Z |
+  | Warning | Failed | Pod/orion-web-5d4f6574bd-v47zd | Error: ImagePullBackOff | 1007 | 2026-12-28T19:23:22Z |
+  | Warning | Failed | Pod/orion-web-5d4f6574bd-nq2ng | Failed to pull image "fabricioveronez/fake-shop:v1.14.2": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/fabricioveronez/fake-shop:v1.14.2": failed to resolve reference "docker.io/fabricioveronez/fake-shop:v1.14.2": docker.io/fabricioveronez/fake-shop:v1.14.2: not found | 46 | 2026-12-28T19:03:31Z |
+  | Normal | Pulling | Pod/orion-web-5d4f6574bd-nq2ng | Pulling image "fabricioveronez/fake-shop:v1.14.2" | 46 | 2026-12-28T19:03:30Z |
+  | Warning | Failed | Pod/orion-web-5d4f6574bd-v47zd | Failed to pull image "fabricioveronez/fake-shop:v1.14.2": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/fabricioveronez/fake-shop:v1.14.2": failed to resolve reference "docker.io/fabricioveronez/fake-shop:v1.14.2": docker.io/fabricioveronez/fake-shop:v1.14.2: not found | 43 | 2026-12-28T18:48:29Z |
+  | Normal | Pulling | Pod/orion-web-5d4f6574bd-v47zd | Pulling image "fabricioveronez/fake-shop:v1.14.2" | 43 | 2026-12-28T18:48:28Z |
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 06-orion-stg
+
+=== RF-03: prontidão presumida é marcada como presumida (tela 01-nyx-prod)
   [ok]     pod pronto sem probe é marcado
   [ok]     a ressalva é explicada
 
-=== CA-05: cluster que não responde
+=== CA-05: falha 1, o cluster não responde
   [ok]     [fora] rótulo cluster_inacessivel
   [ok]     [fora] mensagem explica
   [ok]     [fora] sem rastro de exceção
   [ok]     [fora] cabeçalho ainda presente
   [ok]     [fora] sem ruído de diagnóstico do kubectl
+
+  +-- tela evidencias/telas/10-falha-cluster-fora.txt   (captura do mesmo cenário: evidencias/capturas/10-falha-cluster-fora.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-fora.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:05-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://127.0.0.1:59999 · versão ?
+  | coletado em 28/12/2026 16:24:05 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O cluster não respondeu.
+  | rótulo: cluster_inacessivel
+  | The connection to the server 127.0.0.1:59999 was refused - did you specify the right host or port?
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 10-falha-cluster-fora
   [ok]     [blackhole] rótulo cluster_inacessivel
   [ok]     [blackhole] mensagem explica
   [ok]     [blackhole] sem rastro de exceção
   [ok]     [blackhole] cabeçalho ainda presente
   [ok]     [blackhole] sem ruído de diagnóstico do kubectl
+
+  +-- tela evidencias/telas/10-falha-cluster-blackhole.txt   (captura do mesmo cenário: evidencias/capturas/10-falha-cluster-blackhole.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-blackhole.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:18-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://10.255.255.1:6443 · versão ?
+  | coletado em 28/12/2026 16:24:12 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O cluster não respondeu dentro de 6s e a consulta foi encerrada.
+  | rótulo: cluster_inacessivel
+  | estourou o teto externo de 6s em: kubectl get namespaces -o json
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 10-falha-cluster-blackhole
   [ok]     nenhum processo kubectl órfão após os estouros
 
-=== CA-06: credencial rejeitada, distinguível de cluster fora
+=== CA-06: falha 2, credencial expirada ou rejeitada, distinguível de cluster fora
   [ok]     [token-invalido] rótulo credencial_rejeitada
   [ok]     [token-invalido] não foi confundido com cluster fora
   [ok]     [token-invalido] sem rastro de exceção
+
+  +-- tela evidencias/telas/11-falha-credencial-token-invalido.txt   (captura do mesmo cenário: evidencias/capturas/11-falha-credencial-token-invalido.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-token-invalido.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:20-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão ?
+  | coletado em 28/12/2026 16:24:20 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O cluster rejeitou a credencial (401). Ela pode estar expirada, inválida ou revogada: o kubectl devolve a mesma mensagem nos três casos, então esta tela não afirma qual é. Confirme com kubectl auth whoami.
+  | rótulo: credencial_rejeitada
+  | error: You must be logged in to the server (Unauthorized)
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 11-falha-credencial-token-invalido
   [ok]     [token-expirado] rótulo credencial_rejeitada
   [ok]     [token-expirado] não foi confundido com cluster fora
   [ok]     [token-expirado] sem rastro de exceção
+  [ok]     [token-expirado] 401 NÃO é afirmado como expiração
+
+  +-- tela evidencias/telas/11-falha-credencial-token-expirado.txt   (captura do mesmo cenário: evidencias/capturas/11-falha-credencial-token-expirado.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-token-expirado.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:22-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão ?
+  | coletado em 28/12/2026 16:24:21 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O cluster rejeitou a credencial (401). Ela pode estar expirada, inválida ou revogada: o kubectl devolve a mesma mensagem nos três casos, então esta tela não afirma qual é. Confirme com kubectl auth whoami.
+  | rótulo: credencial_rejeitada
+  | error: You must be logged in to the server (Unauthorized)
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 11-falha-credencial-token-expirado
   [ok]     [cert-expirado] rótulo credencial_rejeitada
   [ok]     [cert-expirado] não foi confundido com cluster fora
   [ok]     [cert-expirado] sem rastro de exceção
+
+  +-- tela evidencias/telas/11-falha-credencial-cert-expirado.txt   (captura do mesmo cenário: evidencias/capturas/11-falha-credencial-cert-expirado.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-cert-expirado.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:23-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão ?
+  | coletado em 28/12/2026 16:24:23 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O cluster rejeitou a credencial (401). Ela pode estar expirada, inválida ou revogada: o kubectl devolve a mesma mensagem nos três casos, então esta tela não afirma qual é. Confirme com kubectl auth whoami.
+  | rótulo: credencial_rejeitada
+  | error: You must be logged in to the server (Unauthorized)
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 11-falha-credencial-cert-expirado
   [ok]     [exec-falha] rótulo credencial_expirada
   [ok]     [exec-falha] não foi confundido com cluster fora
   [ok]     [exec-falha] sem rastro de exceção
+  [ok]     [exec-falha] expiração É afirmada quando o provedor informa
+
+  +-- tela evidencias/telas/11-falha-credencial-exec-falha.txt   (captura do mesmo cenário: evidencias/capturas/11-falha-credencial-exec-falha.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-exec-falha.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:25-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão ?
+  | coletado em 28/12/2026 16:24:25 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | A credencial expirou. O provedor de autenticação informou a expiração.
+  | rótulo: credencial_expirada
+  | could not get token: ExpiredTokenException: the security token included in the request is expired
+  | Unable to connect to the server: getting credentials: exec: executable /home/brian-monteiro/desafio03-lab/t04/plugin-falha.sh failed with exit code 1
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 11-falha-credencial-exec-falha
   [ok]     [exec-ausente] rótulo plugin_ausente
   [ok]     [exec-ausente] não foi confundido com cluster fora
   [ok]     [exec-ausente] sem rastro de exceção
-  [ok]     401 NÃO é afirmado como expiração
-  [ok]     expiração É afirmada quando o provedor informa
 
-=== CA-07: permissão negada em um tipo, os outros seguem na tela
+  +-- tela evidencias/telas/11-falha-credencial-exec-ausente.txt   (captura do mesmo cenário: evidencias/capturas/11-falha-credencial-exec-ausente.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-exec-ausente.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:27-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato: falha de acesso
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão ?
+  | coletado em 28/12/2026 16:24:26 -03 · consulta sob demanda: recarregue para atualizar
+  | Não foi possível ler o cluster
+  | O kubeconfig usa um plugin de autenticação que não está instalado nesta estação.
+  | rótulo: plugin_ausente
+  | Unable to connect to the server: getting credentials: exec: executable aws-iam-authenticator-que-nao-existe not found
+  | It looks like you are trying to use a client-go credential plugin that is not installed.
+  | To learn more about this feature, consult the documentation available at:
+  | https://kubernetes.io/docs/reference/access-authn-authz/authentication/#client-go-credential-plugins
+  | A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.
+  +-- fim da tela 11-falha-credencial-exec-ausente
+
+=== CA-07: falha 3, permissão negada em um tipo, os outros seguem na tela
   [ok]     eventos aparecem como negados
   [ok]     o usuário negado é identificado
   [ok]     a tela diz que o resto vale
-  [ok]     pods continuam preenchidos
+  [ok]     pods continuam preenchidos, com estado e causa
   [ok]     deployments continuam
   [ok]     services continuam
   [ok]     namespaces continuam
   [ok]     a falha NÃO derrubou a tela
   [ok]     sem rastro de exceção
 
+  +-- tela evidencias/telas/12-falha-permissao-negada-nyx-prod.txt   (captura do mesmo cenário: evidencias/capturas/12-falha-permissao-negada-nyx-prod.png)
+  | # tela: ?ns=nyx-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-restrito.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:31-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:24:28 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | Terminated | OOMKilled | 49 |
+  | nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+  | nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
+  | pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | nyx-prod | nyx-api | 0/2 |
+  | nyx-prod | nyx-postgres | 1/1 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+  | nyx-prod | nyx-postgres | ClusterIP | 1/1 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: nyx-prod
+  | Permissão negada para eventos. O contexto corrente não tem permissão de leitura sobre este tipo de recurso. Usuário identificado pelo cluster: system:serviceaccount:default:retrato-restrito. O restante desta tela continua válido.
+  | Error from server (Forbidden): events is forbidden: User "system:serviceaccount:default:retrato-restrito" cannot list resource "events" in API group "" in the namespace "nyx-prod"
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 12-falha-permissao-negada-nyx-prod
+  [ok]     restrito em orion-prod: deployments 2/2 seguem na tela
+  [ok]     restrito em orion-prod: services 2/2 seguem na tela
+  [ok]     restrito em orion-prod: eventos negados
+
+  +-- tela evidencias/telas/13-falha-permissao-negada-orion-prod.txt   (captura do mesmo cenário: evidencias/capturas/13-falha-permissao-negada-orion-prod.png)
+  | # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+  | # kubeconfig: kubeconfig-restrito.yaml (cenário de falha)
+  | # gravada por validar.sh em 2026-12-28T16:24:35-03:00
+  | # -----------------------------------------------------------------------
+  | cluster-retrato
+  | cluster-retrato
+  | contexto c · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+  | coletado em 28/12/2026 16:24:32 -03 · consulta sob demanda: recarregue para atualizar
+  | (todos os namespaces)
+  | default
+  | kube-node-lease
+  | kube-public
+  | kube-system
+  | nyx-dev
+  | nyx-prod
+  | nyx-stg
+  | orion-prod
+  | orion-stg
+  | filtrar limpar
+  | Namespaces
+  | namespace | quebrados | pods | deployments | services |
+  | default | 0 | 0 | 0 | 0 |
+  | kube-node-lease | 0 | 0 | 0 | 0 |
+  | kube-public | 0 | 0 | 0 | 0 |
+  | kube-system | 0 | 0 | 0 | 0 |
+  | nyx-dev | 0 | 0 | 0 | 0 |
+  | nyx-prod | 4 | 2 | 1 | 1 |
+  | nyx-stg | 1 | 0 | 0 | 1 |
+  | orion-prod | 0 | 0 | 0 | 0 |
+  | orion-stg | 5 | 3 | 1 | 1 |
+  | Pods
+  | namespace | pod | prontos | estado | causa | reinícios |
+  | orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+  | orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+  | Deployments
+  | namespace | deployment | prontas/desejadas |
+  | orion-prod | orion-postgres | 1/1 |
+  | orion-prod | orion-web | 2/2 |
+  | Services
+  | namespace | service | tipo | endpoints prontos/total | diagnóstico |
+  | orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+  | orion-prod | orion-web | ClusterIP | 2/2 |  |
+  | contagem de endpoints via endpointslices
+  | Eventos: orion-prod
+  | Permissão negada para eventos. O contexto corrente não tem permissão de leitura sobre este tipo de recurso. Usuário identificado pelo cluster: system:serviceaccount:default:retrato-restrito. O restante desta tela continua válido.
+  | Error from server (Forbidden): events is forbidden: User "system:serviceaccount:default:retrato-restrito" cannot list resource "events" in API group "" in the namespace "orion-prod"
+  | somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
+  +-- fim da tela 13-falha-permissao-negada-orion-prod
+
 === RE-01: exposição na rede avisa que não há autenticação
   [ok]     aviso de ausência de autenticação
   [ok]     aviso nomeia o endereço
 
 =========================================
-ok: 66   falhou: 0
+ok: 89   falhou: 0
+telas gravadas: 16 (evidencias/telas/)
 =========================================

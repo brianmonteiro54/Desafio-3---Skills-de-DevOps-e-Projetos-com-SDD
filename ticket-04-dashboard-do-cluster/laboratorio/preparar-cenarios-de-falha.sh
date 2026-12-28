@@ -8,6 +8,15 @@ set -euo pipefail
 
 LAB="${LAB:-$HOME/desafio03-lab/t04}"
 CLUSTER="${CLUSTER:-k3d-metacortex}"
+# Trava de contexto: o passo do CA-07 cria ServiceAccount, ClusterRole e ClusterRoleBinding
+# no contexto CORRENTE. Num kubeconfig com contextos de produção ao lado do laboratório,
+# isso é RBAC de cluster criado no lugar errado.
+CTX="$(kubectl config current-context 2>/dev/null || true)"
+if [ "$CTX" != "$CLUSTER" ]; then
+  echo "recusado: o contexto corrente é '${CTX:-(nenhum)}', e este script só roda em '$CLUSTER'." >&2
+  echo "troque com: kubectl config use-context $CLUSTER" >&2
+  exit 2
+fi
 mkdir -p "$LAB"
 cd "$LAB"
 
@@ -69,7 +78,11 @@ from datetime import datetime, timedelta, timezone
 base    = yaml.safe_load(open("kubeconfig-base.yaml"))
 cluster = os.environ["CLUSTER"]
 srv     = next(c for c in base["clusters"] if c["name"] == cluster)["cluster"]
-usuario = base["users"][0]["user"]
+# O usuário do CONTEXTO do cluster de laboratório, não o primeiro da lista: num kubeconfig
+# com EKS, o primeiro pode ser um usuário com exec plugin da AWS, e os cenários do CA-05
+# passariam a falhar por credencial em vez de por rede.
+ctx_lab = next(c for c in base["contexts"] if c["name"] == cluster)["context"]
+usuario = next(u for u in base["users"] if u["name"] == ctx_lab["user"])["user"]
 
 def monta(saida, user, cluster_cfg=None, ns=None):
     ctx = {"cluster": "metacortex", "user": "u"}

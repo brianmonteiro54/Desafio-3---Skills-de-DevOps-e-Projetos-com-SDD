@@ -1,0 +1,14 @@
+# tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: kubeconfig-exec-falha.yaml (cenário de falha)
+# gravada por validar.sh em 2026-12-28T16:24:25-03:00
+# -----------------------------------------------------------------------
+cluster-retrato: falha de acesso
+cluster-retrato
+contexto c · servidor https://0.0.0.0:44723 · versão ?
+coletado em 28/12/2026 16:24:25 -03 · consulta sob demanda: recarregue para atualizar
+Não foi possível ler o cluster
+A credencial expirou. O provedor de autenticação informou a expiração.
+rótulo: credencial_expirada
+could not get token: ExpiredTokenException: the security token included in the request is expired
+Unable to connect to the server: getting credentials: exec: executable /home/brian-monteiro/desafio03-lab/t04/plugin-falha.sh failed with exit code 1
+A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.

@@ -1,5 +1,5 @@
 # Gerado por: python3 conferir_manifesto.py manifests/fake-shop/
-# Trivy 0.52.2 | 2026-10-23T13:39:59Z
+# Trivy 0.52.2 | 2026-12-28T19:29:40Z | reconferido depois do conserto do Job (volume metrics), DECISOES.md item 3.1
 
 Conferência contra o Padrão de Manifests da Metacortex (rev. 2026-07-29)
 10 objeto(s) em 2 arquivo(s): orion-prod-postgres.yaml, orion-prod.yaml

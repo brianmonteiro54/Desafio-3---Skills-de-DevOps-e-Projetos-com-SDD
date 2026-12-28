@@ -1,0 +1,16 @@
+# tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: kubeconfig-exec-ausente.yaml (cenário de falha)
+# gravada por validar.sh em 2026-12-28T16:24:27-03:00
+# -----------------------------------------------------------------------
+cluster-retrato: falha de acesso
+cluster-retrato
+contexto c · servidor https://0.0.0.0:44723 · versão ?
+coletado em 28/12/2026 16:24:26 -03 · consulta sob demanda: recarregue para atualizar
+Não foi possível ler o cluster
+O kubeconfig usa um plugin de autenticação que não está instalado nesta estação.
+rótulo: plugin_ausente
+Unable to connect to the server: getting credentials: exec: executable aws-iam-authenticator-que-nao-existe not found
+It looks like you are trying to use a client-go credential plugin that is not installed.
+To learn more about this feature, consult the documentation available at:
+https://kubernetes.io/docs/reference/access-authn-authz/authentication/#client-go-credential-plugins
+A aplicação está no ar. O problema está no acesso ao cluster, não na aplicação. Corrija o contexto ou a credencial e recarregue.

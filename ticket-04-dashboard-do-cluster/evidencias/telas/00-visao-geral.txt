@@ -1,0 +1,94 @@
+# tela: ?ns= (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
+# kubeconfig: o da estação, contexto corrente
+# gravada por validar.sh em 2026-12-28T16:23:47-03:00
+# -----------------------------------------------------------------------
+cluster-retrato
+cluster-retrato
+contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:23:45 -03 · consulta sob demanda: recarregue para atualizar
+(todos os namespaces)
+default
+kube-node-lease
+kube-public
+kube-system
+nyx-dev
+nyx-prod
+nyx-stg
+orion-prod
+orion-stg
+filtrar limpar
+Namespaces
+namespace | quebrados | pods | deployments | services |
+default | 0 | 0 | 0 | 0 |
+kube-node-lease | 0 | 0 | 0 | 0 |
+kube-public | 0 | 0 | 0 | 0 |
+kube-system | 0 | 0 | 0 | 0 |
+nyx-dev | 0 | 0 | 0 | 0 |
+nyx-prod | 4 | 2 | 1 | 1 |
+nyx-stg | 1 | 0 | 0 | 1 |
+orion-prod | 0 | 0 | 0 | 0 |
+orion-stg | 5 | 3 | 1 | 1 |
+Pods
+namespace | pod | prontos | estado | causa | reinícios |
+nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+orion-stg | orion-web-5d4f6574bd-fm6hn | 0/1 | ImagePullBackOff |  | 0 |
+orion-stg | orion-web-5d4f6574bd-nq2ng | 0/1 | ImagePullBackOff |  | 0 |
+orion-stg | orion-web-5d4f6574bd-v47zd | 0/1 | ImagePullBackOff |  | 0 |
+kube-system | coredns-8db54c48d-crg2z | 1/1 | Running |  | 0 |
+kube-system | helm-install-traefik-crd-ccwnr | concluído | Succeeded |  | 0 |
+kube-system | helm-install-traefik-vtmdq | concluído | Succeeded |  | 1 |
+kube-system | local-path-provisioner-5d9d9885bc-8rfl9 | 1/1 pronto (sem probe) | Running |  | 0 |
+kube-system | metrics-server-786d997795-92g5n | 1/1 | Running |  | 0 |
+kube-system | svclb-traefik-661169fb-nqx57 | 2/2 pronto (sem probe) | Running |  | 0 |
+kube-system | svclb-traefik-661169fb-v76nb | 2/2 pronto (sem probe) | Running |  | 0 |
+kube-system | traefik-9bcdbbd9-2p26s | 1/1 | Running |  | 0 |
+nyx-dev | nyx-api-5784fd678-76896 | 1/1 | Running |  | 0 |
+nyx-dev | nyx-postgres-5757b6869-pjd7w | 1/1 | Running |  | 0 |
+nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
+nyx-stg | nyx-api-64ddf46d7d-v49x9 | 1/1 | Running | Error (histórico) | 2 |
+nyx-stg | nyx-api-64ddf46d7d-ztnxv | 1/1 | Running |  | 0 |
+nyx-stg | nyx-postgres-7ffbcfbbcb-c84jb | 1/1 pronto (sem probe) | Running |  | 0 |
+orion-prod | orion-postgres-5b9d564c65-h8n6m | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-6dtsg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-5647986875-sj9mg | 1/1 | Running |  | 0 |
+orion-prod | orion-web-migracao-l4ltc | concluído | Succeeded |  | 0 |
+orion-stg | orion-postgres-67b9654ccf-hrlcr | 1/1 pronto (sem probe) | Running |  | 0 |
+pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
+(histórico) é terminação anterior de um container que voltou a rodar. Não é a causa de um chamado aberto agora: reinício de nó deixa esse campo preenchido em tudo. Vermelho só quando o container não está rodando.
+Deployments
+namespace | deployment | prontas/desejadas |
+nyx-prod | nyx-api | 0/2 |
+orion-stg | orion-web | 0/3 |
+kube-system | coredns | 1/1 |
+kube-system | local-path-provisioner | 1/1 |
+kube-system | metrics-server | 1/1 |
+kube-system | traefik | 1/1 |
+nyx-dev | nyx-api | 1/1 |
+nyx-dev | nyx-postgres | 1/1 |
+nyx-prod | nyx-postgres | 1/1 |
+nyx-stg | nyx-api | 2/2 |
+nyx-stg | nyx-postgres | 1/1 |
+orion-prod | orion-postgres | 1/1 |
+orion-prod | orion-web | 2/2 |
+orion-stg | orion-postgres | 1/1 |
+Services
+namespace | service | tipo | endpoints prontos/total | diagnóstico |
+nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
+nyx-stg | nyx-api | ClusterIP | 0/0 | nenhum pod casa com o selector |
+orion-stg | orion-web | ClusterIP | 0/3 | 3 endpoint(s) existem, nenhum pronto |
+default | kubernetes | ClusterIP | 1/1 |  |
+kube-system | kube-dns | ClusterIP | 1/1 |  |
+kube-system | metrics-server | ClusterIP | 1/1 |  |
+kube-system | traefik | LoadBalancer | 1/1 |  |
+nyx-dev | nyx-api | ClusterIP | 1/1 |  |
+nyx-dev | nyx-postgres | ClusterIP | 1/1 |  |
+nyx-prod | nyx-postgres | ClusterIP | 1/1 |  |
+nyx-stg | nyx-postgres | ClusterIP | 1/1 |  |
+orion-prod | orion-postgres | ClusterIP | 1/1 |  |
+orion-prod | orion-web | ClusterIP | 2/2 |  |
+orion-stg | orion-postgres | ClusterIP | 1/1 |  |
+contagem de endpoints via endpointslices
+Eventos
+selecione um namespace para ver os eventos: get events -A é a consulta mais cara e quase sempre inútil
+somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.
