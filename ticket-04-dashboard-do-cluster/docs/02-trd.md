@@ -113,7 +113,9 @@ Duas consequências pesadas:
 
 **O código de saída não carrega informação.** Todos os nove são `exit 1`. A classificação
 sai de casar padrão no `stderr` de outra ferramenta, o que é frágil entre versões do
-`kubectl`. Fica declarado: medido com **v1.33.13**. Quando o padrão não casar, a aplicação
+`kubectl`. Fica declarado: medido com **v1.33.13**, e de novo com **v1.34.1** em dezembro,
+com os mesmos rótulos nos nove (`laboratorio/medir-modos-de-falha.sh` →
+`evidencias/modos-de-falha.txt`). Quando o padrão não casar, a aplicação
 cai num rótulo `falha não classificada` e **mostra o `stderr` cru**: feio, mas honesto, e
 melhor que classificar errado.
 
@@ -285,7 +287,7 @@ ser opcional, e aí a decisão volta para a mesa.
 - **o caminho alternativo de `Endpoints`** só roda se eu forçar, porque este cluster tem
   `discovery.k8s.io/v1`. Vou forçar por injeção no teste, o que valida a normalização mas
   **não** valida a detecção contra um cluster realmente antigo
-- **a classificação depende do texto do `kubectl` v1.33.13.** Outra versão pode mudar as
-  mensagens e cair no rótulo não classificado
+- **a classificação depende do texto do `kubectl`**, medido em v1.33.13 e v1.34.1. Outra
+  versão pode mudar as mensagens e cair no rótulo não classificado
 - **cluster grande.** Tudo medido contra 2 nós e 14 services. `get pods -A` num cluster de
   milhares não foi medido, e o ADR-003 admite que a leitura é sequencial

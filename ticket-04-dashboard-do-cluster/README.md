@@ -38,6 +38,7 @@ python3 cluster-retrato/cluster_retrato.py --help
   --teto-requisicao   segundos por requisição, passado ao kubectl (padrão 8)
   --auditar           roda a varredura do CA-08 no próprio fonte e sai
   --uma-vez           coleta, imprime o HTML em stdout e sai
+  --namespace         namespace selecionado, com --uma-vez
 ```
 
 ## Como validar

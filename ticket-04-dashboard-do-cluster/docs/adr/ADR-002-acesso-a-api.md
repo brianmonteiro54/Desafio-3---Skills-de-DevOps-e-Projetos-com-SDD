@@ -141,7 +141,9 @@ Medi nove modos de falha. Dois achados que o ADR original não previa:
    provedor informa a expiração.
 
 Por isso existe o rótulo `nao_classificada`, que mostra o `stderr` cru em vez de arriscar um
-rótulo errado. Medido com `kubectl` v1.33.13; outra versão pode cair nesse rótulo.
+rótulo errado. Medido com `kubectl` v1.33.13 e, em dezembro, com v1.34.1, com os mesmos
+rótulos nos nove modos (`evidencias/modos-de-falha.txt`); outra versão pode cair nesse
+rótulo.
 
 ### A quarta camada continua ausente, e agora tem nome e lugar
 

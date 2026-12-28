@@ -14,6 +14,7 @@ conhecimento utilizável por quem vem depois*.
 |---|---|
 | **Agente** | Kiro (IDE), sessão em modo Autopilot |
 | **Modelo principal** | Claude Opus 5 |
+| **Rodadas de correção (dezembro)** | Kiro (IDE), com Claude Fable 5.1 na maior parte, Claude Opus 5.5 na checagem final e trechos em modo Auto |
 | **Sub-agentes** | `introspect` (formato de skill, configuração do Kiro), `general-task-execution` (testes cegos de validação das skills), `context-gatherer` (leitura dos projetos) |
 
 As duas regras do desafio foram respeitadas: **toda skill nasceu de um fluxo executado** (primeiro resolvi a tarefa com o agente, depois empacotei o que funcionou) e **nenhum
