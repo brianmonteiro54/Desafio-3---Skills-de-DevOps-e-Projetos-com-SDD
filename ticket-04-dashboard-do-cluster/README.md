@@ -81,7 +81,9 @@ seção traz, logo abaixo dos `[ok]`, **a tela que as verificações leram**.
 | validação | `validar.sh` → `evidencias/validacao.txt` |
 | o Job de migração do fake-shop, antes e depois do conserto | `evidencias/job-de-migracao-antes-e-depois.txt` |
 | registro do comportamento das skills | `docs/03-registro-das-skills.md` |
-| curadoria | `curadoria.md` |
+| curadoria: onde a spec precisou ser corrigida | `curadoria.md`, "As seis coisas que a medição desmentiu" e "Rodada 2" |
+| curadoria: o que o agente entendeu diferente do que eu escrevi | `curadoria.md`, seção de mesmo nome |
+| curadoria: a justificativa estendida de cada decisão em aberto | cada ADR em `docs/adr/` compara a escolhida com pelo menos duas descartadas (ADR-001 e ADR-005, com três), com o que se ganha e o que se perde em cada descartada |
 
 ## As telas
 

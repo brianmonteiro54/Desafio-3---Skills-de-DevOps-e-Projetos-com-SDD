@@ -1,11 +1,11 @@
 # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: kubeconfig-blackhole.yaml (cenário de falha)
-# gravada por validar.sh em 2026-12-28T16:24:18-03:00
+# gravada por validar.sh em 2026-12-28T16:49:15-03:00
 # -----------------------------------------------------------------------
 cluster-retrato: falha de acesso
 cluster-retrato
-contexto c · servidor https://10.255.255.1:6443 · versão ?
-coletado em 28/12/2026 16:24:12 -03 · consulta sob demanda: recarregue para atualizar
+contexto lab-blackhole · servidor https://10.255.255.1:6443 · versão ?
+coletado em 28/12/2026 16:49:09 -03 · consulta sob demanda: recarregue para atualizar
 Não foi possível ler o cluster
 O cluster não respondeu dentro de 6s e a consulta foi encerrada.
 rótulo: cluster_inacessivel

@@ -1,11 +1,11 @@
 # tela: ?ns=nyx-dev (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: o da estação, contexto corrente
-# gravada por validar.sh em 2026-12-28T16:23:40-03:00
+# gravada por validar.sh em 2026-12-28T16:48:22-03:00
 # -----------------------------------------------------------------------
 cluster-retrato
 cluster-retrato
 contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
-coletado em 28/12/2026 16:23:37 -03 · consulta sob demanda: recarregue para atualizar
+coletado em 28/12/2026 16:48:17 -03 · consulta sob demanda: recarregue para atualizar
 (todos os namespaces)
 default
 kube-node-lease

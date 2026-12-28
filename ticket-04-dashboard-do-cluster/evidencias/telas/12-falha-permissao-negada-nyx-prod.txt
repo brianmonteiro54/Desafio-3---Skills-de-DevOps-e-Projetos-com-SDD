@@ -1,11 +1,11 @@
 # tela: ?ns=nyx-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: kubeconfig-restrito.yaml (cenário de falha)
-# gravada por validar.sh em 2026-12-28T16:24:31-03:00
+# gravada por validar.sh em 2026-12-28T16:49:35-03:00
 # -----------------------------------------------------------------------
 cluster-retrato
 cluster-retrato
-contexto c · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
-coletado em 28/12/2026 16:24:28 -03 · consulta sob demanda: recarregue para atualizar
+contexto lab-restrito · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:49:31 -03 · consulta sob demanda: recarregue para atualizar
 (todos os namespaces)
 default
 kube-node-lease
@@ -30,8 +30,8 @@ orion-prod | 0 | 0 | 0 | 0 |
 orion-stg | 5 | 3 | 1 | 1 |
 Pods
 namespace | pod | prontos | estado | causa | reinícios |
-nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | Terminated | OOMKilled | 49 |
-nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 53 |
+nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 53 |
 nyx-prod | nyx-postgres-7ffbcfbbcb-5cbdw | 1/1 pronto (sem probe) | Running |  | 0 |
 pronto (sem probe) significa que o container subiu e que nenhuma readinessProbe está declarada: o Kubernetes não está verificando se a aplicação responde. É prontidão presumida, não verificada.
 Deployments

@@ -8,7 +8,7 @@ desafio se comportam juntas.
 
 | Item pedido | Onde está |
 |---|---|
-| **A skill completa** | `../../../.kiro/skills/triagem-de-cluster-metacortex/`: `SKILL.md`, `references/por-que-a-ordem-importa.md`, `references/leitura-da-api.md`. Configuração do MCP em `../../../.kiro/settings/mcp.json` |
+| **A skill completa** | `../.kiro/skills/triagem-de-cluster-metacortex/`: `SKILL.md`, `references/por-que-a-ordem-importa.md`, `references/leitura-da-api.md`. Configuração do MCP em `../.kiro/settings/mcp.json` |
 | **A origem da skill: de qual fluxo nasceu, como foi produzida e com qual ferramenta** | `curadoria.md` seção 0, e `fluxos/fluxo-01-triagem-manual.md` |
 | **A saída real da triagem dos três chamados, com a causa de cada um** | `execucao-da-skill.md`, e as evidências brutas da triagem manual em `evidencias/` |
 | **O resultado da matriz de roteamento: o que disparou, o que errou, o que mudei** | `matriz-de-roteamento.md` |

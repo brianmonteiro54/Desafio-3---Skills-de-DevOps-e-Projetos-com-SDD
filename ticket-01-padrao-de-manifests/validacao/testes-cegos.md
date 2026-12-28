@@ -180,7 +180,7 @@ Saídas completas em `../evidencias/relatorios/`.
 ## Reproduzir
 
 ```bash
-S=../../../../.kiro/skills/padrao-de-manifests-metacortex/scripts/conferir_manifesto.py
+S=../../.kiro/skills/padrao-de-manifests-metacortex/scripts/conferir_manifesto.py
 python3 "$S" ../manifests/nyx-api-barrado.yaml
 python3 "$S" ../manifests/fake-shop/
 python3 "$S" ../manifests/kube-news/

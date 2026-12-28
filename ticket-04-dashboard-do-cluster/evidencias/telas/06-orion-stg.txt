@@ -1,11 +1,11 @@
 # tela: ?ns=orion-stg (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: o da estação, contexto corrente
-# gravada por validar.sh em 2026-12-28T16:24:04-03:00
+# gravada por validar.sh em 2026-12-28T16:48:58-03:00
 # -----------------------------------------------------------------------
 cluster-retrato
 cluster-retrato
 contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
-coletado em 28/12/2026 16:24:00 -03 · consulta sob demanda: recarregue para atualizar
+coletado em 28/12/2026 16:48:54 -03 · consulta sob demanda: recarregue para atualizar
 (todos os namespaces)
 default
 kube-node-lease
@@ -30,7 +30,7 @@ orion-prod | 0 | 0 | 0 | 0 |
 orion-stg | 5 | 3 | 1 | 1 |
 Pods
 namespace | pod | prontos | estado | causa | reinícios |
-orion-stg | orion-web-5d4f6574bd-fm6hn | 0/1 | ImagePullBackOff |  | 0 |
+orion-stg | orion-web-5d4f6574bd-fm6hn | 0/1 | ErrImagePull |  | 0 |
 orion-stg | orion-web-5d4f6574bd-nq2ng | 0/1 | ImagePullBackOff |  | 0 |
 orion-stg | orion-web-5d4f6574bd-v47zd | 0/1 | ImagePullBackOff |  | 0 |
 orion-stg | orion-postgres-67b9654ccf-hrlcr | 1/1 pronto (sem probe) | Running |  | 0 |
@@ -46,12 +46,14 @@ orion-stg | orion-postgres | ClusterIP | 1/1 |  |
 contagem de endpoints via endpointslices
 Eventos: orion-stg
 tipo | motivo | objeto | mensagem | vezes | quando |
-Normal | BackOff | Pod/orion-web-5d4f6574bd-fm6hn | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1006 | 2026-12-28T19:23:29Z |
-Warning | Failed | Pod/orion-web-5d4f6574bd-fm6hn | Error: ImagePullBackOff | 1006 | 2026-12-28T19:23:29Z |
-Normal | BackOff | Pod/orion-web-5d4f6574bd-nq2ng | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1004 | 2026-12-28T19:23:22Z |
-Warning | Failed | Pod/orion-web-5d4f6574bd-nq2ng | Error: ImagePullBackOff | 1004 | 2026-12-28T19:23:22Z |
-Normal | BackOff | Pod/orion-web-5d4f6574bd-v47zd | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1007 | 2026-12-28T19:23:22Z |
-Warning | Failed | Pod/orion-web-5d4f6574bd-v47zd | Error: ImagePullBackOff | 1007 | 2026-12-28T19:23:22Z |
+Normal | BackOff | Pod/orion-web-5d4f6574bd-nq2ng | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1115 | 2026-12-28T19:48:34Z |
+Warning | Failed | Pod/orion-web-5d4f6574bd-nq2ng | Error: ImagePullBackOff | 1115 | 2026-12-28T19:48:34Z |
+Normal | BackOff | Pod/orion-web-5d4f6574bd-v47zd | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1117 | 2026-12-28T19:48:29Z |
+Warning | Failed | Pod/orion-web-5d4f6574bd-v47zd | Error: ImagePullBackOff | 1117 | 2026-12-28T19:48:29Z |
+Normal | BackOff | Pod/orion-web-5d4f6574bd-fm6hn | Back-off pulling image "fabricioveronez/fake-shop:v1.14.2" | 1118 | 2026-12-28T19:48:24Z |
+Warning | Failed | Pod/orion-web-5d4f6574bd-fm6hn | Error: ImagePullBackOff | 1118 | 2026-12-28T19:48:24Z |
+Warning | Failed | Pod/orion-web-5d4f6574bd-fm6hn | Failed to pull image "fabricioveronez/fake-shop:v1.14.2": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/fabricioveronez/fake-shop:v1.14.2": failed to resolve reference "docker.io/fabricioveronez/fake-shop:v1.14.2": docker.io/fabricioveronez/fake-shop:v1.14.2: not found | 54 | 2026-12-28T19:43:26Z |
+Normal | Pulling | Pod/orion-web-5d4f6574bd-fm6hn | Pulling image "fabricioveronez/fake-shop:v1.14.2" | 54 | 2026-12-28T19:43:25Z |
 Warning | Failed | Pod/orion-web-5d4f6574bd-nq2ng | Failed to pull image "fabricioveronez/fake-shop:v1.14.2": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/fabricioveronez/fake-shop:v1.14.2": failed to resolve reference "docker.io/fabricioveronez/fake-shop:v1.14.2": docker.io/fabricioveronez/fake-shop:v1.14.2: not found | 46 | 2026-12-28T19:03:31Z |
 Normal | Pulling | Pod/orion-web-5d4f6574bd-nq2ng | Pulling image "fabricioveronez/fake-shop:v1.14.2" | 46 | 2026-12-28T19:03:30Z |
 Warning | Failed | Pod/orion-web-5d4f6574bd-v47zd | Failed to pull image "fabricioveronez/fake-shop:v1.14.2": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/fabricioveronez/fake-shop:v1.14.2": failed to resolve reference "docker.io/fabricioveronez/fake-shop:v1.14.2": docker.io/fabricioveronez/fake-shop:v1.14.2: not found | 43 | 2026-12-28T18:48:29Z |

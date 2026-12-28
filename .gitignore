@@ -1,0 +1,3 @@
+# gerados ao rodar os testes e as ferramentas em Python
+__pycache__/
+*.pyc

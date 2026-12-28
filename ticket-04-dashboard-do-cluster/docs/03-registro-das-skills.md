@@ -21,6 +21,12 @@ repositório, de modo que continue havendo uma fonte da verdade:
 Isso vale para qualquer sessão, em qualquer workspace, sem depender de abrir o repositório
 como raiz.
 
+**Estado em dezembro (rodada 2):** os symlinks globais não existem mais nesta estação, e não
+fazem falta. O repositório virou um repositório próprio, com `.kiro/` na raiz, e a sessão
+abre a raiz do repositório como workspace. As duas skills carregam de
+`<repo>/.kiro/skills/`: verificado na rodada 2, as duas aparecem na lista de skills da
+sessão e a ativação explícita devolveu o diretório do repositório.
+
 ### Três coisas que a documentação não cobre, e que eu medi
 
 **1. Ativação explícita funciona na mesma sessão; descoberta automática, não.** A

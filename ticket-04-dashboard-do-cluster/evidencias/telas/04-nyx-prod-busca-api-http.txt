@@ -1,11 +1,11 @@
 # tela: GET /?ns=nyx-prod&q=api, servida por HTTP em 127.0.0.1:8787
 # kubeconfig: o da estação, contexto corrente
-# gravada por validar.sh em 2026-12-28T16:23:55-03:00
+# gravada por validar.sh em 2026-12-28T16:48:46-03:00
 # -----------------------------------------------------------------------
 cluster-retrato
 cluster-retrato
 contexto k3d-metacortex · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
-coletado em 28/12/2026 16:23:53 -03 · consulta sob demanda: recarregue para atualizar
+coletado em 28/12/2026 16:48:42 -03 · consulta sob demanda: recarregue para atualizar
 (todos os namespaces)
 default
 kube-node-lease
@@ -30,8 +30,8 @@ orion-prod | 0 | 0 | 0 | 0 |
 orion-stg | 5 | 3 | 1 | 1 |
 Pods
 namespace | pod | prontos | estado | causa | reinícios |
-nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
-nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 48 |
+nyx-prod | nyx-api-78587b9b89-6pg2x | 0/1 | CrashLoopBackOff | OOMKilled | 53 |
+nyx-prod | nyx-api-78587b9b89-m6dpc | 0/1 | CrashLoopBackOff | OOMKilled | 53 |
 Deployments
 namespace | deployment | prontas/desejadas |
 nyx-prod | nyx-api | 0/2 |
@@ -41,10 +41,9 @@ nyx-prod | nyx-api | ClusterIP | 0/2 | 2 endpoint(s) existem, nenhum pronto |
 contagem de endpoints via endpointslices
 Eventos: nyx-prod
 tipo | motivo | objeto | mensagem | vezes | quando |
-Normal | Pulled | Pod/nyx-api-78587b9b89-m6dpc | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 48 | 2026-12-28T19:20:26Z |
-Warning | BackOff | Pod/nyx-api-78587b9b89-6pg2x | Back-off restarting failed container api in pod nyx-api-78587b9b89-6pg2x_nyx-prod(7d9ad878-39ef-4289-9f72-812d6c7eb579) | 203 | 2026-12-28T19:19:17Z |
-Normal | Pulled | Pod/nyx-api-78587b9b89-6pg2x | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 49 | 2026-12-28T19:19:10Z |
-Warning | BackOff | Pod/nyx-api-78587b9b89-m6dpc | Back-off restarting failed container api in pod nyx-api-78587b9b89-m6dpc_nyx-prod(3f9bbd35-aa1a-40c6-9acf-e22a3187e2db) | 194 | 2026-12-28T19:19:04Z |
+Normal | Pulled | Pod/nyx-api-78587b9b89-m6dpc | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 53 | 2026-12-28T19:46:56Z |
+Normal | Pulled | Pod/nyx-api-78587b9b89-6pg2x | Container image "fabricioveronez/kube-news:v1" already present on machine and can be accessed by the pod | 54 | 2026-12-28T19:45:25Z |
+Warning | BackOff | Pod/nyx-api-78587b9b89-m6dpc | Back-off restarting failed container api in pod nyx-api-78587b9b89-m6dpc_nyx-prod(3f9bbd35-aa1a-40c6-9acf-e22a3187e2db) | 214 | 2026-12-28T19:44:25Z |
+Warning | BackOff | Pod/nyx-api-78587b9b89-6pg2x | Back-off restarting failed container api in pod nyx-api-78587b9b89-6pg2x_nyx-prod(7d9ad878-39ef-4289-9f72-812d6c7eb579) | 224 | 2026-12-28T19:44:03Z |
 Normal | Created | Pod/nyx-api-78587b9b89-6pg2x | Container created | 46 | 2026-12-28T19:03:27Z |
-Normal | Created | Pod/nyx-api-78587b9b89-m6dpc | Container created | 38 | 2026-12-28T18:23:19Z |
 somente leitura: comandos permitidos kubectl api-resources | config view | get | version. Isto encurta os primeiros minutos de um chamado e não substitui o terminal.

@@ -1,11 +1,11 @@
 # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: kubeconfig-token-invalido.yaml (cenário de falha)
-# gravada por validar.sh em 2026-12-28T16:24:20-03:00
+# gravada por validar.sh em 2026-12-28T16:49:18-03:00
 # -----------------------------------------------------------------------
 cluster-retrato: falha de acesso
 cluster-retrato
-contexto c · servidor https://0.0.0.0:44723 · versão ?
-coletado em 28/12/2026 16:24:20 -03 · consulta sob demanda: recarregue para atualizar
+contexto lab-token-invalido · servidor https://0.0.0.0:44723 · versão ?
+coletado em 28/12/2026 16:49:17 -03 · consulta sob demanda: recarregue para atualizar
 Não foi possível ler o cluster
 O cluster rejeitou a credencial (401). Ela pode estar expirada, inválida ou revogada: o kubectl devolve a mesma mensagem nos três casos, então esta tela não afirma qual é. Confirme com kubectl auth whoami.
 rótulo: credencial_rejeitada

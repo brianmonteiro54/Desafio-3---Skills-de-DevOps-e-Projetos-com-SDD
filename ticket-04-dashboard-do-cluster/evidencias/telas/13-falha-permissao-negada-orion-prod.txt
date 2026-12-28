@@ -1,11 +1,11 @@
 # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: kubeconfig-restrito.yaml (cenário de falha)
-# gravada por validar.sh em 2026-12-28T16:24:35-03:00
+# gravada por validar.sh em 2026-12-28T16:49:41-03:00
 # -----------------------------------------------------------------------
 cluster-retrato
 cluster-retrato
-contexto c · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
-coletado em 28/12/2026 16:24:32 -03 · consulta sob demanda: recarregue para atualizar
+contexto lab-restrito · servidor https://0.0.0.0:44723 · versão v1.35.5+k3s1
+coletado em 28/12/2026 16:49:37 -03 · consulta sob demanda: recarregue para atualizar
 (todos os namespaces)
 default
 kube-node-lease

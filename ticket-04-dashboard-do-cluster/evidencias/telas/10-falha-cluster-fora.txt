@@ -1,11 +1,11 @@
 # tela: ?ns=orion-prod (cluster_retrato.py --uma-vez: a mesma coleta e o mesmo HTML que GET / serve)
 # kubeconfig: kubeconfig-fora.yaml (cenário de falha)
-# gravada por validar.sh em 2026-12-28T16:24:05-03:00
+# gravada por validar.sh em 2026-12-28T16:49:01-03:00
 # -----------------------------------------------------------------------
 cluster-retrato: falha de acesso
 cluster-retrato
-contexto c · servidor https://127.0.0.1:59999 · versão ?
-coletado em 28/12/2026 16:24:05 -03 · consulta sob demanda: recarregue para atualizar
+contexto lab-fora · servidor https://127.0.0.1:59999 · versão ?
+coletado em 28/12/2026 16:49:00 -03 · consulta sob demanda: recarregue para atualizar
 Não foi possível ler o cluster
 O cluster não respondeu.
 rótulo: cluster_inacessivel

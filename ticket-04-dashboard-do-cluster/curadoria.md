@@ -74,6 +74,25 @@ rodando". É a **mesma classe de erro** do `endpoints: null` sobre a qual eu esc
 ADR-004 inteiro, confundir presença de chave com veracidade do valor. O teste novo pegou na
 hora. Detalhe em `docs/03-registro-das-skills.md`.
 
+## O que o agente entendeu diferente do que eu escrevi
+
+O código deste ticket foi escrito pelo agente a partir da spec e do TRD. Em quatro pontos o
+texto dizia uma coisa e a implementação fez outra, e nos quatro o defeito só apareceu
+olhando a saída real, nunca nos critérios de aceite:
+
+| O que estava escrito | O que o agente implementou | Onde apareceu |
+|---|---|---|
+| "Leitura restrita ao contexto corrente" (spec `retrato-do-cluster`) | o primeiro `server:` do arquivo kubeconfig, que num kubeconfig com vários clusters é o servidor errado | o cabeçalho anunciando o endpoint de outro cluster (item 4 acima) |
+| o TRD cita a regra da skill de triagem: `state: running` significa que `lastState` é história | a causa recebia `lastState` sempre | 16 células vermelhas em pods saudáveis (item 6 acima) |
+| "buscar recursos por nome" | a busca valia para pods, deployments e services, e não para eventos | `?ns=nyx-prod&q=api` trazendo o Postgres nos eventos (rodada 2, item 5) |
+| "extrair o motivo da falha dos campos de estado do container", com o exemplo `waiting: CrashLoopBackOff` + `lastState: OOMKilled` | o exemplo, e não o requisito: `terminated` sem `waiting` caía na condição genérica | seis coletas seguidas sem a causa (rodada 2, item 6) |
+
+Em três o texto não deixava dúvida. A da busca tinha uma leitura estreita possível,
+"recursos" como as três tabelas de objetos, e o agente ficou com ela. O padrão das quatro é
+o mesmo: o agente implementou o caso que a spec descrevia, ou a leitura mais estreita que
+cabia na frase, e parou ali. É o argumento para critério de aceite que olhe a tela, e não só
+o dado, que é o que a rodada 2 passou a fazer.
+
 ## O erro de método que repeti
 
 No registro das skills eu escrevi que a reference de triagem do Ticket 02 estava incompleta
@@ -143,8 +162,8 @@ morre com `ValueError: ... PROMETHEUS_MULTIPROC_DIR ... must be set and be a dir
 `subir-workload.sh` apagava o Job e não criava outro. Enquanto o script não recriava, ninguém
 via o Job falhar; consertar só o script teria exposto o manifesto. Sem migração não há
 tabela `products`, `GET /` responde 500, e `GET /` é a readiness. Reprodução antes e depois em
-`evidencias/job-de-migracao-antes-e-depois.txt`; o conserto do manifesto está no
-`DECISOES.md` do fake-shop, item 3.1.
+`evidencias/job-de-migracao-antes-e-depois.txt`; o conserto do manifesto está em
+`../ticket-01-padrao-de-manifests/manifests/fake-shop/DECISOES.md`, item 3.1.
 
 **2. A evidência era só `[ok]`, sobre os namespaces do Ticket 02.** Nenhuma tela, e nada de
 `nyx-dev` nem de `orion-prod`. Hoje o `validacao.txt` traz, abaixo de cada bloco de
@@ -185,9 +204,19 @@ tela mostra o que o cluster tinha naquele instante.
 Secrets e RBAC de cluster no contexto **corrente**, e recriar o cluster de laboratório nesta
 rodada trocou o contexto corrente da estação. Agora eles recusam rodar fora de cluster
 local. O `preparar-cenarios-de-falha.sh` também passou a usar o usuário do contexto do
-laboratório, e não o primeiro da lista do kubeconfig.
+laboratório, e não o primeiro da lista do kubeconfig, e cada kubeconfig de cenário ganhou
+um contexto com o nome do cenário (`lab-fora`, `lab-token-expirado`, `lab-restrito`...).
+Antes todos se chamavam `c`, e é esse nome que aparece no cabeçalho da tela de falha.
 
 Os itens 4 a 6 viraram seis testes de unidade novos (43 para 49), com recortes do JSON real.
+
+**E a spec?** Os três consertos de tela fazem o código cumprir requisitos que a spec já
+tinha: "buscar recursos por nome" (os eventos são parte do retrato) e "extrair o motivo da
+falha dos campos de estado do container". Nenhum requisito mudou, então não abri change no
+OpenSpec. O que faltava eram **cenários**: nenhum cobria pod de Job concluído, container
+recém-morto sem `waiting` ou busca sobre eventos, e foi por isso que os três passaram pela
+validação de outubro. Ficam como candidatos para a próxima change; hoje os testes de
+unidade cobrem os três.
 
 ### O que isso diz sobre a validação de outubro
 

@@ -85,14 +85,17 @@ ctx_lab = next(c for c in base["contexts"] if c["name"] == cluster)["context"]
 usuario = next(u for u in base["users"] if u["name"] == ctx_lab["user"])["user"]
 
 def monta(saida, user, cluster_cfg=None, ns=None):
+    # O contexto leva o nome do cenário (kubeconfig-fora.yaml -> lab-fora) porque é ele
+    # que aparece no cabeçalho da tela: a captura de cada falha diz qual falha é.
+    nome = "lab-" + saida[len("kubeconfig-"):-len(".yaml")]
     ctx = {"cluster": "metacortex", "user": "u"}
     if ns:
         ctx["namespace"] = ns
     d = {"apiVersion": "v1", "kind": "Config",
          "clusters": [{"name": "metacortex", "cluster": cluster_cfg or dict(srv)}],
          "users":    [{"name": "u", "user": user}],
-         "contexts": [{"name": "c", "context": ctx}],
-         "current-context": "c"}
+         "contexts": [{"name": nome, "context": ctx}],
+         "current-context": nome}
     yaml.safe_dump(d, open(saida, "w"))
     os.chmod(saida, 0o600)
 
